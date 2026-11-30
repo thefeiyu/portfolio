@@ -283,7 +283,7 @@ window.SITE = {
       date: "2026",
       software: "SolidWorks",
       tags: ["3D printing", "80/20", "test bench"],
-      description: "A strain relief I designed and printed for the pressure transducer cables on our EV thermal test bench at Bosch. The transducer connections are delicate, so taking the load off them extends their life and cuts down on failures and damage during maintenance. Additionally, this bracket can be easily mounted onto 80/20 test bench with T-slot twist on keys.",
+      description: "A strain relief I designed and printed for the pressure transducer cables on our EV thermal test bench at Bosch. The transducer connections are delicate, so taking the load off them extends their life and cuts down on failures and damage during maintenance. Additionally, this bracket can be easily mounted onto 80/20 test bench with quarter-turn T-slot twist on keys.",
       model: "assets/cad/cable-strain-relief.glb",
       poster: "assets/cad/cable-strain-relief.png",
       posterAlt: "Render of a cable strain relief: a base with seven cable cradles, a clip-on cover, and two twist-lock fasteners",
@@ -294,6 +294,51 @@ window.SITE = {
           heading: "in use",
           images: [
             { src: "assets/cad/cable-strain-relief-in-use.jpg", caption: "Mounted on the test bench’s 80/20 frame, holding seven transducer cables", alt: "Light grey 3D-printed strain relief clamping seven cables to an aluminum extrusion" },
+          ],
+        },
+      ],
+    },
+    {
+      slug: "exv-mounts",
+      title: "EXV mounts",
+      date: "2026",
+      tags: ["CNC machining", "aluminum", "80/20", "test bench"],
+      description: "On our EV thermal test bench at Bosch, the electronic expansion valves (EXVs) were suspended by the copper tubing connected to them. That put stress on the joints and led to failures and leaks. I designed and CNC machined aluminum mounts for two valves, then mounted them on added 80/20 supports so the copper connections no longer carry the valves’ weight.",
+      model: "assets/cad/exv-mounts.glb",
+      poster: "assets/cad/exv-mounts.png",
+      posterAlt: "Render of two rectangular mounting plates with slotted mounting holes: a top plate with a round valve opening and a base plate with a rectangular pocket",
+      project: "ev-test-bench",
+      downloads: [{ label: "STEP", url: "assets/cad/exv-mounts.step" }],
+    },
+    {
+      slug: "condensate-line-bracket",
+      title: "Condensate line bracket",
+      date: "2026",
+      tags: ["3D printing", "80/20", "test bench", "humidity testing"],
+      description: "A 3D-printed bracket for routing the condensate drain line on our EV thermal test bench at Bosch. It installs on the 80/20 frame with a quarter-turn T-slot key, the same one used on my cable strain relief, and the drain tubing simply clips in. That made it easy to mass produce and quick to install along the whole run.",
+      model: "assets/cad/condensate-line-bracket.glb",
+      poster: "assets/cad/condensate-line-bracket.png",
+      posterAlt: "Render of a compact bracket with a T-slot key on one side and an open clip for tubing on the other",
+      project: "ev-test-bench",
+      downloads: [{ label: "STEP", url: "assets/cad/condensate-line-bracket.step" }],
+      sections: [
+        {
+          heading: "the problem",
+          paragraphs: [
+            "During high-humidity testing, the original condensate tank kept overflowing. I used these brackets to extend the condensate drain pump’s line down to a 5-gallon bucket.",
+          ],
+          images: [
+            { src: "assets/cad/condensate-drain-setup.jpg", caption: "Full drain run from the test bench down to the 5-gallon bucket", alt: "Clear drain line running from the test bench down past an air duct into a white 5-gallon bucket" },
+          ],
+        },
+        {
+          heading: "keeping the air loop closed",
+          paragraphs: [
+            "Letting the tube drain straight to open air would have opened the air loop to the atmosphere and lost energy from the system. Instead, I configured the drain tubing into a P-trap before the bucket, so the air loop stayed a closed system.",
+            "The setup also gave us a new measurement: by measuring how much water collected per hour of testing, we could determine the rate of condensation.",
+          ],
+          images: [
+            { src: "assets/cad/condensate-line-bracket-in-use.jpg", caption: "Brackets holding the drain line along the 80/20 frame", alt: "Clear drain tubing clipped into light grey printed brackets along an aluminum extrusion frame" },
           ],
         },
       ],

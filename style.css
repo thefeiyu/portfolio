@@ -49,7 +49,7 @@ img { max-width: 100%; display: block; }
 /* ---------- layout ---------- */
 .shell {
   display: grid;
-  grid-template-columns: 16.5rem minmax(0, 1fr);
+  grid-template-columns: 18rem minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   grid-template-areas: "bar bar" "dir page" "dir foot";
   min-height: 100vh;
