@@ -302,7 +302,6 @@ window.SITE = {
       slug: "modular-valve-bracket",
       title: "Modular valve bracket",
       date: "2026",
-      software: "Solidworks",
       tags: ["3D printing", "rapid prototyping", "snap fit", "customer demo"],
       description: "A modular, snap-together bracket I designed to hold valves for a customer demonstration at a Bosch lab, showcasing what the valves can do. It was assigned on a Thursday and demonstrated on Monday, so the design had to be finished by Friday evening.",
       model: "assets/cad/modular-valve-bracket.glb",
@@ -355,6 +354,14 @@ window.SITE = {
       posterAlt: "Render of two rectangular mounting plates with slotted mounting holes: a top plate with a round valve opening and a base plate with a rectangular pocket",
       project: "ev-test-bench",
       downloads: [{ label: "STEP", url: "assets/cad/exv-mounts.step" }],
+      sections: [
+        {
+          heading: "in use",
+          images: [
+            { src: "assets/cad/exv-mounts-in-use.jpg", caption: "Installed on the test bench: the valve held between the two aluminum plates, mounted on added 80/20", alt: "An expansion valve clamped between two machined aluminum plates bolted to an aluminum extrusion, surrounded by insulated refrigerant lines" },
+          ],
+        },
+      ],
     },
     {
       slug: "condensate-line-bracket",
