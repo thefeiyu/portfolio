@@ -302,6 +302,7 @@ window.SITE = {
       slug: "modular-valve-bracket",
       title: "Modular valve bracket",
       date: "2026",
+      software: "Solidworks",
       tags: ["3D printing", "rapid prototyping", "snap fit", "customer demo"],
       description: "A modular, snap-together bracket I designed to hold valves for a customer demonstration at a Bosch lab, showcasing what the valves can do. It was assigned on a Thursday and demonstrated on Monday, so the design had to be finished by Friday evening.",
       model: "assets/cad/modular-valve-bracket.glb",
