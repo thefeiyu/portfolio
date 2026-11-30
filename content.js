@@ -505,7 +505,6 @@ window.SITE = {
       {
         slug: "sim-onboards",
         title: "Sim onboards",
-        intro: "Hotlaps and personal bests. Filter by sim, class, car, or track, then open a lap to switch between cameras while it plays.",
         filters: ["sim", "class", "car", "track"],
         columns: ["sim", "car", "track", "time", "date"],
         laps: [
@@ -522,6 +521,22 @@ window.SITE = {
               { name: "Roll bar", src: "assets/onboards/oschersleben-gp-mercedes-amg-gt4/roll-bar.mp4" },
               { name: "Chase", src: "assets/onboards/oschersleben-gp-mercedes-amg-gt4/chase.mp4" },
               { name: "TV1", src: "assets/onboards/oschersleben-gp-mercedes-amg-gt4/tv1.mp4" },
+            ],
+          },
+          {
+            slug: "barber-mercedes-amg-gt4",
+            sim: "iRacing",
+            car: "Mercedes-AMG GT4",
+            class: "GT4",
+            track: "Barber Motorsports Park - Full Course",
+            time: "1:28.905",
+            date: "2026-04-19",
+            poster: "assets/onboards/barber-mercedes-amg-gt4/poster.jpg",
+            cams: [
+              { name: "Cockpit", src: "assets/onboards/barber-mercedes-amg-gt4/cockpit.mp4" },
+              { name: "Roll bar", src: "assets/onboards/barber-mercedes-amg-gt4/roll-bar.mp4" },
+              { name: "Chase", src: "assets/onboards/barber-mercedes-amg-gt4/chase.mp4" },
+              { name: "TV1", src: "assets/onboards/barber-mercedes-amg-gt4/tv1.mp4" },
             ],
           },
         ],

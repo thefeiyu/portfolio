@@ -241,7 +241,7 @@
       <h1>${o.title.toLowerCase()}</h1>
       ${o.intro ? `<p class="lede">${o.intro}</p>` : ""}
       ${laps.length
-        ? `<div class="ob-filters" aria-label="Filters"></div><div class="ob-results" aria-live="polite"></div>`
+        ? `<details class="ob-filter-box"><summary>Filters<span class="ob-active"></span></summary><div class="ob-filters"></div></details><div class="ob-results" aria-live="polite"></div>`
         : `<p class="empty">Onboard videos are on the way.</p>`}`;
   }
   function setupOnboards(o) {
@@ -252,10 +252,15 @@
     keys.forEach((k) => { st.filters[k] = st.filters[k] || new Set(); });
     const cols = o.columns || ["sim", "car", "track", "time", "date"];
     const fBox = page.querySelector(".ob-filters"), rBox = page.querySelector(".ob-results");
+    const box = page.querySelector(".ob-filter-box"), activeTag = page.querySelector(".ob-active");
+    box.open = !!st.open;                                  // starts closed; remembers while you browse
+    box.addEventListener("toggle", () => { st.open = box.open; });
     const passes = (lap, skip) => keys.every((k) => k === skip || !st.filters[k].size || valuesOf(lap, k).some((v) => st.filters[k].has(v)));
 
     function draw() {
       const active = keys.some((k) => st.filters[k].size);
+      const nActive = keys.reduce((n, k) => n + st.filters[k].size, 0);
+      activeTag.textContent = nActive ? ` (${nActive} active)` : "";
       fBox.innerHTML = keys.map((k) => {
         const all = [...new Set(laps.flatMap((l) => valuesOf(l, k)))].sort((x, y) => String(x).localeCompare(String(y)));
         if (!all.length) return "";
