@@ -32,8 +32,8 @@
         title: m.title, parent: "cad", render: () => cadPage(m), after: () => setupCad(m),
       })),
     ] : []),
-    ...(S.motorsports ? [{ id: "motorsports", file: "motorsports.md", title: "Motorsports", render: motorsports }] : []),
     { id: "publications", file: "publications.md", title: "Publications", render: publications },
+    ...(S.motorsports ? [{ id: "motorsports", file: "motorsports.md", title: "Motorsports", render: motorsports }] : []),
     { id: "contact", file: "contact.md", title: "Contact", render: contact },
   ];
 

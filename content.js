@@ -244,25 +244,16 @@ window.SITE = {
   */
   cad: [
     {
-      slug: "cable-strain-relief",
-      title: "Cable strain relief",
-      date: "2026",
-      software: "SolidWorks",
-      tags: ["3D printing", "80/20", "test bench"],
-      description: "A strain relief I designed and printed for the pressure transducer cables on our EV thermal test bench at Bosch. The transducer connections are delicate, so taking the load off them extends their life and cuts down on failures and damage during maintenance. Additionally, this bracket can be easily mounted onto 80/20 test bench with T-slot twist on keys.",
-      model: "assets/cad/cable-strain-relief.glb",
-      poster: "assets/cad/cable-strain-relief.png",
-      posterAlt: "Render of a cable strain relief: a base with seven cable cradles, a clip-on cover, and two twist-lock fasteners",
-      project: "ev-test-bench",
-      downloads: [{ label: "STEP", url: "assets/cad/cable-strain-relief.step" }],
-      sections: [
-        {
-          heading: "in use",
-          images: [
-            { src: "assets/cad/cable-strain-relief-in-use.jpg", caption: "Mounted on the test bench’s 80/20 frame, holding seven transducer cables", alt: "Light grey 3D-printed strain relief clamping seven cables to an aluminum extrusion" },
-          ],
-        },
-      ],
+      slug: "perching-mechanism",
+      title: "Perching mechanism",
+      date: "2020 – 2023",
+      software: "Onshape",
+      description: "Passive perching mechanism for flying robots, from my research at Colorado State’s Adaptive Robotics Lab.",
+      model: "assets/cad/perching-mechanism.glb",
+      poster: "assets/cad/perching-mechanism.png",
+      posterAlt: "Render of a multi-part perching mechanism assembly above a clear suction cup",
+      project: "perching-robot",
+      downloads: [{ label: "STEP", url: "assets/cad/perching-mechanism.step" }],
     },
     {
       slug: "go-kart-chassis",
@@ -287,6 +278,27 @@ window.SITE = {
       ],
     },
     {
+      slug: "cable-strain-relief",
+      title: "Cable strain relief",
+      date: "2026",
+      software: "SolidWorks",
+      tags: ["3D printing", "80/20", "test bench"],
+      description: "A strain relief I designed and printed for the pressure transducer cables on our EV thermal test bench at Bosch. The transducer connections are delicate, so taking the load off them extends their life and cuts down on failures and damage during maintenance. Additionally, this bracket can be easily mounted onto 80/20 test bench with T-slot twist on keys.",
+      model: "assets/cad/cable-strain-relief.glb",
+      poster: "assets/cad/cable-strain-relief.png",
+      posterAlt: "Render of a cable strain relief: a base with seven cable cradles, a clip-on cover, and two twist-lock fasteners",
+      project: "ev-test-bench",
+      downloads: [{ label: "STEP", url: "assets/cad/cable-strain-relief.step" }],
+      sections: [
+        {
+          heading: "in use",
+          images: [
+            { src: "assets/cad/cable-strain-relief-in-use.jpg", caption: "Mounted on the test bench’s 80/20 frame, holding seven transducer cables", alt: "Light grey 3D-printed strain relief clamping seven cables to an aluminum extrusion" },
+          ],
+        },
+      ],
+    },
+    {
       slug: "ner-steering-wheel",
       title: "NER steering wheel prototype",
       software: "Onshape",
@@ -294,18 +306,6 @@ window.SITE = {
       poster: "assets/cad/ner-steering-wheel.png",
       posterAlt: "Render of a flat steering wheel plate with button holes and contoured grips",
       downloads: [{ label: "STEP", url: "assets/cad/ner-steering-wheel.step" }],
-    },
-    {
-      slug: "perching-mechanism",
-      title: "Perching mechanism",
-      date: "2020 – 2023",
-      software: "Onshape",
-      description: "Passive perching mechanism for flying robots, from my research at Colorado State’s Adaptive Robotics Lab.",
-      model: "assets/cad/perching-mechanism.glb",
-      poster: "assets/cad/perching-mechanism.png",
-      posterAlt: "Render of a multi-part perching mechanism assembly above a clear suction cup",
-      project: "perching-robot",
-      downloads: [{ label: "STEP", url: "assets/cad/perching-mechanism.step" }],
     },
     {
       slug: "gauge-housing",
