@@ -277,6 +277,12 @@
       mv.setAttribute("environment-image", "neutral");
       mv.setAttribute("exposure", "1");
       if (m.orientation) mv.setAttribute("orientation", m.orientation);
+      if (m.autoRotate !== false && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        mv.setAttribute("auto-rotate", "");
+        mv.setAttribute("auto-rotate-delay", "1500");
+        mv.setAttribute("rotation-per-second", "12deg");
+      }
+      mv.setAttribute("shadow-softness", "1");
       mv.addEventListener("error", () => {
         stage.innerHTML = `<p class="cad-error">The 3D model couldn’t be loaded. Check that the file exists at ${m.model}.</p>`;
       });
