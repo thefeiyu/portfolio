@@ -299,6 +299,50 @@ window.SITE = {
       ],
     },
     {
+      slug: "modular-valve-bracket",
+      title: "Modular valve bracket",
+      date: "2026",
+      tags: ["3D printing", "rapid prototyping", "snap fit", "customer demo"],
+      description: "A modular, snap-together bracket I designed to hold valves for a customer demonstration at a Bosch lab, showcasing what the valves can do. It was assigned on a Thursday and demonstrated on Monday, so the design had to be finished by Friday evening.",
+      model: "assets/cad/modular-valve-bracket.glb",
+      poster: "assets/cad/modular-valve-bracket.png",
+      posterAlt: "Render of one T-shaped valve bracket module with a hanging clip attached at the end",
+      downloads: [{ label: "STEP", url: "assets/cad/modular-valve-bracket.step" }],
+      sections: [
+        {
+          heading: "why modular",
+          paragraphs: [
+            "Making each valve its own module meant I could test and validate the design on a single valve first, then add more once it was finalized.",
+          ],
+        },
+        {
+          heading: "process",
+          paragraphs: [
+            "After taking all the measurements I needed, I drafted the bracket and 3D printed test pieces to check fit and function. A few quick revisions later, the design was done by Friday evening, and I printed the final parts on multiple printers at once to finish in time.",
+          ],
+        },
+        {
+          heading: "snap-together design",
+          paragraphs: [
+            "Everything snaps together securely: brackets snap to each other, the clip snaps onto the bracket, and each valve snaps into its bracket. The clip then simply hangs on the lip of the test rig.",
+          ],
+          images: [
+            { src: "assets/cad/modular-valve-bracket-clip.jpg", caption: "Clip snapped onto the end of a bracket", alt: "Hand holding a light grey printed bracket end with the hanging clip attached" },
+            { src: "assets/cad/modular-valve-bracket-pieces.jpg", caption: "A single module next to a row of printed brackets", alt: "Hand holding one printed T-shaped bracket module, with more modules on the desk behind" },
+            { src: "assets/cad/modular-valve-bracket-assembly.jpg", caption: "Five modules snapped together, ready for five valves", alt: "Five light grey printed bracket modules joined in a row on a table", wide: true },
+          ],
+        },
+        {
+          heading: "before and after",
+          paragraphs: ["The after photo shows the bracket partway through installation; I didn’t get a photo of the final setup."],
+          images: [
+            { src: "assets/cad/valve-demo-before.jpg", caption: "Before: valves hanging loosely from the tubing over the beakers", alt: "Five valves dangling from clear tubing above measuring beakers on a test rig" },
+            { src: "assets/cad/valve-demo-after.jpg", caption: "After: valves held in the printed brackets, hung on the rig’s lip", alt: "Valves held upright in light grey printed brackets mounted along the edge of the test rig" },
+          ],
+        },
+      ],
+    },
+    {
       slug: "exv-mounts",
       title: "EXV mounts",
       date: "2026",
