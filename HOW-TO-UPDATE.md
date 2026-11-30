@@ -13,3 +13,6 @@ New resume: replace assets/Feiyu_Wu_Resume.pdf (same file name) and update `resu
 Bump `updated` at the top of content.js; it shows in the footer.
 
 Preview: double-click index.html. Publish: commit and push to GitHub.
+
+Add a race result: in content.js, under `motorsports` > `achievements`, copy a line like
+{ year: "2025", title: "P2, Series Round 3", detail: "" }, and keep newest first.

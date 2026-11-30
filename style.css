@@ -158,6 +158,20 @@ figure { margin: 1.5rem 0; }
 figure img { width: 100%; border: 1px solid var(--rule); }
 figcaption { font: 400 0.8125rem/1.5 var(--mono); color: var(--muted); margin-top: 0.5rem; }
 
+/* side-by-side figures */
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.figs figure { margin: 0; }
+.figs img { aspect-ratio: 4 / 3; object-fit: cover; }
+.figs .wide { grid-column: 1 / -1; }
+.figs .wide img { aspect-ratio: 16 / 9; }
+.figs .contain img { object-fit: contain; background: #fff; }
+figure a { display: block; }
+figure a:hover img { border-color: var(--accent); }
+
+/* sponsorship panel */
+.sponsor { border: 1.5px solid var(--accent); padding: 1.25rem 1.5rem 0.5rem; margin: 2rem 0; }
+.page .sponsor h2 { margin-top: 0; }
+
 /* build log */
 .log { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.25rem; margin: 0; }
 .log dt { font: 400 0.8125rem/1.75 var(--mono); color: var(--muted); }
@@ -200,6 +214,8 @@ figcaption { font: 400 0.8125rem/1.5 var(--mono); color: var(--muted); margin-to
   .tb-cell:nth-child(n+3) { border-top: 1px solid var(--ink); }
   .skills { grid-template-columns: 1fr; gap: 0.1rem; }
   .skills dd { margin-bottom: 0.6rem; }
+  .figs { grid-template-columns: 1fr; }
+  .figs img { aspect-ratio: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

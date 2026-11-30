@@ -19,7 +19,7 @@ window.SITE = {
   email: "wu.feiyu@northeastern.edu",
   location: "Boston, MA",
   resumePdf: "assets/Feiyu_Wu_Resume.pdf",
-  updated: "2026-11-21",          // change this whenever you update the site
+  updated: "2026-11-30",          // change this whenever you update the site
   links: {
     github: "https://github.com/thefeiyu",
     linkedin: "https://linkedin.com/in/feiyu-wu",
@@ -42,47 +42,50 @@ window.SITE = {
      sections = the write-up. Each has a heading, and optionally
                 paragraphs, bullets, and images (with captions).
      log      = optional dated build log, great for ongoing projects
+     images   = 2+ images in a section show side by side. Optional extras:
+                wide: true       makes one image span the full width
+                fit: "contain"   shows the whole image uncropped (sketches, CAD)
   */
   projectsIntro: "Things I’ve designed, built, and tested, at work, in the lab, and in the garage.",
 
   projects: [
-    // {
-    //   slug: "minibike",
-    //   title: "Compact storable minibike",
-    //   dates: "Sep 2026 – present",
-    //   status: "in progress",
-    //   context: "personal project",
-    //   featured: true,
-    //   // cover: "assets/minibike-cover.jpg",
-    //   tags: ["CAD", "fabrication", "welding", "powertrain"],
-    //   summary: "A collapsible minibike inspired by the WWII Welbike, designed to be fuel efficient and to fold down small enough to store anywhere.",
-    //   sections: [
-    //     {
-    //       heading: "goals",
-    //       bullets: [
-    //         "Fold down into a compact package for storage and transport",
-    //         "Stay fuel efficient for short-range trips",
-    //         // add your target dimensions, weight, engine, etc.
-    //       ],
-    //     },
-    //     {
-    //       heading: "design",
-    //       paragraphs: [
-    //         "Replace this with how the folding mechanism works, frame material choices, and what you learned from the original Welbike.",
-    //       ],
-    //       images: [
-    //         // { src: "assets/minibike-cad.png", caption: "Folding frame in Onshape" },
-    //       ],
-    //     },
-    //   ],
-    //   log: [
-    //     { date: "Sep 2026", text: "Started the project." },
-    //     // { date: "Dec 2026", text: "Frame welded and test-folded." },
-    //   ],
-    //   links: [
-    //     // { label: "Onshape model", url: "https://..." },
-    //   ],
-    // },
+    {
+      slug: "minibike",
+      title: "Compact storable minibike",
+      dates: "Sep 2026 – present",
+      status: "in progress",
+      context: "personal project",
+      featured: true,
+      // cover: "assets/minibike-cover.jpg",
+      tags: ["CAD", "fabrication", "welding", "powertrain"],
+      summary: "A collapsible minibike inspired by the WWII Welbike, designed to be fuel efficient and to fold down small enough to store anywhere.",
+      sections: [
+        {
+          heading: "goals",
+          bullets: [
+            "Fold down into a compact package for storage and transport",
+            "Stay fuel efficient for short-range trips",
+            // add your target dimensions, weight, engine, etc.
+          ],
+        },
+        {
+          heading: "design",
+          paragraphs: [
+            "Replace this with how the folding mechanism works, frame material choices, and what you learned from the original Welbike.",
+          ],
+          images: [
+            // { src: "assets/minibike-cad.png", caption: "Folding frame in Onshape" },
+          ],
+        },
+      ],
+      log: [
+        { date: "Sep 2026", text: "Started the project." },
+        // { date: "Dec 2026", text: "Frame welded and test-folded." },
+      ],
+      links: [
+        // { label: "Onshape model", url: "https://..." },
+      ],
+    },
 
     {
       slug: "ev-test-bench",
@@ -132,21 +135,116 @@ window.SITE = {
 
     {
       slug: "go-kart",
-      title: "670cc go-kart",
+      title: "670cc roll-cage go-kart",
       dates: "Spring 2022",
+      status: "complete",
       context: "IB Personal Project",
-      tags: ["fabrication", "welding", "vehicle design"],
-      summary: "Designed and fabricated a 670cc go-kart for my IB Diploma Programme Personal Project.",
+      featured: true,
+      cover: "assets/go-kart/finished-kart.jpg",
+      coverAlt: "Finished tube-frame go-kart with seat, steering wheel, and wheels, parked in snow",
+      tags: ["Onshape", "MIG welding", "tube-frame fabrication", "drivetrain", "torque converter"],
+      summary: "I designed and welded a full roll-cage go-kart frame, then fitted it with a 22 hp Predator 670cc V-twin and a torque converter. I learned to weld and fabricate along the way, under a mentor at a local welding shop.",
       sections: [
         {
-          heading: "build",
+          heading: "why a roll cage",
           paragraphs: [
-            "For my personal project, I designed and built a go-kart. I started with making rough sketches in a notebook to get a general design for the go-kart, and then modeled it to scale using Onshape, a CAD software. The frame design was shaped like a roll cage, incorperating triangles into the design to insure minimum flex in the frame. With the design complete, I found a welding shop and mentor who taught me how to build the go-frame. I learned to use many different saws, how to weld, use angle grinders, and how to build with precision. I also had to research and find compatable parts for the go-kart: wheels, shaft, gears, etc.",
+            "Almost every go-kart frame I researched was the same: flat, compact, and open. Bumpers help, but the driver’s arms and body are still exposed. I designed a frame closer to a car roll cage instead, so the driver is protected on every side.",
+          ],
+        },
+        {
+          heading: "design",
+          paragraphs: [
+            "I started with sketches in my notebook (1 grid = 10 cm). I began with a boxy floor, then rounded off corners so the shape could be triangulated. I widened the frame to 1 m after the first version came out too narrow. Triangulation keeps the frame stiff and minimizes flex.",
+            "I then modeled the frame in Onshape. Angled planes held each sketch, and the beam tool turned the sketch lines into tube. The final frame measured 1 × 2.9 × 1 m (W×L×H). It has a driver cell of about 1 × 1.1 × 1 m and an engine bay of 1 × 0.8 m.",
+          ],
+          images: [
+            { src: "assets/go-kart/sketches.jpg", caption: "Early frame layouts from my notebook", fit: "contain" },
+            { src: "assets/go-kart/frame-cad.jpg", caption: "Final frame modeled in Onshape", fit: "contain" },
+          ],
+        },
+        {
+          heading: "parts and drivetrain",
+          paragraphs: [
+            "I built a parts list organized by system: drivetrain, steering, engine, wheels, and safety gear like a harness and helmet. The hardest part was compatibility. For example, the engine and axle sprockets had to match the same chain size.",
+            "The engine is a Predator 670cc V-twin making about 22 hp. I first wanted a centrifugal clutch for top speed. But the kart is heavier than a racing kart, and the clutches rated for that power were either undersized or over $1,000. I switched to a torque converter, which handles the power and adjusts the ratio with engine RPM.",
+          ],
+        },
+        {
+          heading: "material",
+          paragraphs: [
+            "My plan was AISI 4130 chromoly, which has a tensile strength of about 560 MPa. Its price had doubled that year, though. My mentor Caleb, owner of Distinctive Welding Inc., and I settled on 1-inch schedule 40 steel pipe, with a tensile strength of about 470 MPa.",
+          ],
+        },
+        {
+          heading: "fabrication",
+          paragraphs: [
+            "Before touching the frame, I practiced on a 4 × 4 × 4 in cube to learn the band saw and basic welding.",
+          ],
+          bullets: [
+            "<strong>Tack both sides before welding out.</strong> A full bead on one side pulls the joint toward it, so tacking first keeps the pieces flat.",
+            "<strong>Draw it full-scale with trig, not a protractor.</strong> On long tubes, half a degree of error grows to 2–3 cm. I laid out the right-triangle legs from Onshape and checked distances from a centerline to keep the frame symmetric.",
+            "<strong>Cut with a jig and a level.</strong> I used a miter saw for the angles and a bubble level to keep each tube upright, so the joints lined up at assembly.",
+            "<strong>Brace joints temporarily.</strong> I tacked on short ½-inch bars to hold angles while welding, then cut them off afterward.",
+            "<strong>Repair blow-through.</strong> Where the thin wall melted through, I lowered the voltage and closed the hole with small tacks, pausing between each to let it cool. Then I built the weld up thicker than the tube wall.",
+            "<strong>Grind flush, not concave.</strong> Grinding past flush thins the wall and weakens the joint.",
+            "<strong>Clamp the floor flat.</strong> The bottom layer had warped slightly, so we clamped it to the table. I then built the upper structure in flat sections and tacked them into place.",
+          ],
+          images: [
+            { src: "assets/go-kart/cut-list.jpg", caption: "Cut list and full-scale layout" },
+            { src: "assets/go-kart/tacking-on-drawing.jpg", caption: "Tacking tubes over the full-scale drawing" },
+            { src: "assets/go-kart/bottom-layer.jpg", caption: "Finished bottom layer, welds ground flush" },
+            { src: "assets/go-kart/welding.jpg", caption: "Welding practice" },
+            { src: "assets/go-kart/full-frame.jpg", caption: "Completed frame on the welding table", wide: true },
+          ],
+        },
+        {
+          heading: "assembly",
+          bullets: [
+            "Slid the rear axle through all four bearings before welding the mounts, so the bearings were aligned by the axle itself",
+            "Tacked each steering spindle bracket once, then bent it straight against a level before welding it fully and adding gussets",
+            "The shop crane was blocked, so I used a forklift to lower the frame over the engine and hoisted the engine from inside it",
+            "Built a motor mount across three crossbars with slotted holes, so the engine can slide to tension the chain",
+            "Mounted the torque converter and battery tray, and placed the fuel tank above the engine for gravity feed",
+            "Ran the first test on jack stands to check the throttle cable and brakes before driving",
+          ],
+          images: [
+            { src: "assets/go-kart/engine-drop.jpg", caption: "Lowering the frame over the engine with a forklift" },
+            { src: "assets/go-kart/drivetrain.jpg", caption: "Torque converter, chain, and rear axle" },
           ],
         },
       ],
+      links: [
+        { label: "Full project report (PDF)", url: "assets/go-kart/go-kart-report.pdf" },
+      ],
     },
   ],
+
+  /* ---------------- MOTORSPORTS ----------------
+     achievements: newest first. Copy a { ... } line to add one.
+     Leave detail as "" if there's nothing to add.
+  */
+  motorsports: {
+    intro: "I race karts and sim, and ride motorcycles. Engineering is how I got into motorsports, and racing is why I keep building.",
+    disciplines: [   // edit these to describe your own racing (series, car, rig, years)
+      { name: "Kart racing", detail: "Competitive karting, including the K1 Speed Teen National Championship." },
+      { name: "Sim racing", detail: "Online racing and practice between events." },
+      { name: "Motorcycles", detail: "Riding, and working on my own bikes." },
+    ],
+    achievements: [
+      { year: "2024", title: "K1 Speed Teen National Championship qualifier", detail: "" },
+      // { year: "2025", title: "P2, Example Series Round 3", detail: "Started P6." },
+    ],
+    sponsorship: {
+      text: "I’m open to sponsorships and partnerships for the upcoming season. I can offer:",
+      offers: [
+        "Logo placement on my kart, suit, and helmet",
+        "Race recaps and posts on my social media",
+        "Engineering write-ups on this site featuring parts and gear I use",
+      ],
+      // mediaKit: "assets/media-kit.pdf",   // optional: uncomment if you make one
+      emailSubject: "Sponsorship inquiry",
+    },
+  },
 
   /* ---------------- PUBLICATIONS ---------------- */
   publications: [
