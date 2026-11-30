@@ -177,6 +177,10 @@ figure a:hover img { border-color: var(--accent); }
 .log dt { font: 400 0.8125rem/1.75 var(--mono); color: var(--muted); }
 .log dd { margin: 0; }
 
+.results dt { min-width: 2.75rem; }
+.results dd { margin-bottom: 0.35rem; }
+.result-detail { display: block; }
+
 /* publications */
 .pubs li { margin-bottom: 1rem; }
 .pub-title { display: block; font-weight: 600; }

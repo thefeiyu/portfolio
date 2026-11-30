@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   const S = window.SITE;
+  S.projects = (S.projects || []).filter((p) => !p.hidden);   // hidden: true removes a project everywhere
   const page = document.getElementById("page");
   const dir = document.getElementById("dir");
   const pathEl = document.getElementById("path");
@@ -171,10 +172,14 @@
           ${sp.mediaKit ? `<li><a class="btn" href="${sp.mediaKit}" target="_blank" rel="noopener">Media kit (PDF)</a></li>` : ""}
         </ul>
       </aside>` : ""}
-      <h2>achievements</h2>
-      <dl class="log">${list(M.achievements, (a) => `<dt>${a.year}</dt><dd><strong>${a.title}</strong>${a.detail ? `<br>${a.detail}` : ""}</dd>`)}</dl>
-      ${M.disciplines && M.disciplines.length ? `<h2>what I race</h2>
-      <dl class="skills">${list(M.disciplines, (d) => `<dt>${d.name}</dt><dd>${d.detail}</dd>`)}</dl>` : ""}`;
+      ${groups(M.achievements)}`;
+  }
+  function groups(ach) {
+    if (!ach || !ach.length) return "";
+    // supports grouped lists ({ group, items }) or a plain list of results
+    const gs = ach[0].items ? ach : [{ group: "achievements", items: ach }];
+    return list(gs, (g) => `<h2>${g.group.toLowerCase()}</h2>
+      <dl class="log results">${list(g.items, (a) => `<dt>${a.year || ""}</dt><dd><strong>${a.title}</strong>${a.detail ? `<span class="meta result-detail">${a.detail}</span>` : ""}</dd>`)}</dl>`);
   }
 
   function publications() {

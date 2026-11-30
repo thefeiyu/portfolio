@@ -28,7 +28,7 @@ window.SITE = {
   about: [
     "I’m a mechanical engineering student at Northeastern, graduating in May 2028. Most recently I spent eight months as a thermal systems engineering co-op at Bosch, rebuilding a test bench for electric-vehicle thermal management.",
     "Before that I did research on passive perching mechanisms for flying robots at Colorado State’s Adaptive Robotics Lab, which led to two publications, and built a Python interface for FPGA stochastic computing at MIT.",
-    "Outside of work I race karts and sim, restore watches, ride motorcycles, and ski. Right now I’m building a collapsible minibike inspired by the WWII Welbike.",
+    "Outside of work I race karts and sim, restore watches, ride motorcycles, and ski.",
   ],
 
   contactNote: "The best way to reach me is email. I’m happy to talk about co-ops, research, or anything with an engine.",
@@ -38,6 +38,7 @@ window.SITE = {
      want it in the list (order here = order on the site), and edit it.
      slug     = short name used in the web address (lowercase, dashes)
      featured = true shows it on the home page
+     hidden   = true hides the project everywhere without deleting it
      cover    = optional image path; delete the line if you don't have one
      sections = the write-up. Each has a heading, and optionally
                 paragraphs, bullets, and images (with captions).
@@ -51,6 +52,7 @@ window.SITE = {
   projects: [
     {
       slug: "minibike",
+      hidden: true,          // delete this line (or set to false) to show it again
       title: "Compact storable minibike",
       dates: "Sep 2026 – present",
       status: "in progress",
@@ -220,19 +222,35 @@ window.SITE = {
   ],
 
   /* ---------------- MOTORSPORTS ----------------
-     achievements: newest first. Copy a { ... } line to add one.
-     Leave detail as "" if there's nothing to add.
+     To add a result, copy a { year: ..., title: ..., detail: ... } line
+     into the right group. Add a whole new group (e.g. "Motorcycles")
+     by copying a { group: ..., items: [...] } block.
   */
   motorsports: {
     intro: "I race karts and sim, and ride motorcycles. Engineering is how I got into motorsports, and racing is why I keep building.",
-    disciplines: [   // edit these to describe your own racing (series, car, rig, years)
-      { name: "Kart racing", detail: "Competitive karting, including the K1 Speed Teen National Championship." },
-      { name: "Sim racing", detail: "Online racing and practice between events." },
-      { name: "Motorcycles", detail: "Riding, and working on my own bikes." },
-    ],
+    // Groups show in this order. Within each group, keep newest first.
+    // year can be "" for results without a single date.
     achievements: [
-      { year: "2024", title: "K1 Speed Teen National Championship qualifier", detail: "" },
-      // { year: "2025", title: "P2, Example Series Round 3", detail: "Started P6." },
+      {
+        group: "Karting",
+        items: [
+          { year: "2025", title: "K1 Speed Jessup track record holder", detail: "New track layout" },
+          { year: "2024", title: "K1 Speed Teen National Championship qualifier", detail: "" },
+          { year: "", title: "K1 Speed Teen League winner", detail: "1× win" },
+          { year: "", title: "K1 Speed Teen League podiums", detail: "2× podiums" },
+          { year: "", title: "K1 Speed Adult League podium", detail: "1× podium" },
+        ],
+      },
+      {
+        group: "Sim racing",
+        items: [
+          { year: "2026", title: "iRacing Sports Car Challenge by Falken Tyre", detail: "Season 2, Division 3 champion" },
+          { year: "2026", title: "iRacing GT4 Falken Tyre Challenge", detail: "Season 2, Division 3 champion" },
+          { year: "2026", title: "24H of Daytona", detail: "Division 1, top-5 class finish" },
+          { year: "2024", title: "WSS MX-5 Cup Summer Championship", detail: "P7 finish" },
+          { year: "2024", title: "Hyundai N Virtual Cup", detail: "Regional qualifier" },
+        ],
+      },
     ],
     sponsorship: {
       text: "I’m open to sponsorships and partnerships for the upcoming season. I can offer:",
