@@ -480,27 +480,59 @@ window.SITE = {
       emailSubject: "Sponsorship inquiry",
     },
 
-    /* Onboard pages, under motorsports in the tree.
-       Each video: { title, date, track, car, youtube, notes }
-       youtube = the video ID, e.g. "dQw4w9WgXcQ" from youtube.com/watch?v=dQw4w9WgXcQ
-       Or use file: "assets/onboards/lap.mp4" for a short clip (keep under ~50 MB).
-       hidden: true hides a page until you're ready. */
+    /* ---------------- ONBOARDS ----------------
+       Each page is a filterable list of laps. Click a lap to open its
+       page with a synced multi-camera player.
+
+       filters = which fields get filter buttons, in this order. To add a
+                 new filter later (e.g. "layout", "weather", "tags"), give
+                 laps that field and add its name here. A field can be one
+                 value ("GT4") or a list (["night", "rain"]).
+       columns = what the list shows, in this order.
+       fields  = display names for any field (optional).
+
+       Each lap:
+         slug   short unique name for the web address
+         sim, car, class, track: use the exact names the sim uses
+         time   "1:30.197"     date   "2026-05-02" (leave "" if unknown)
+         cams   first one is the default view; list cockpit first when you have it.
+                Each cam: { name: "Chase", src: "assets/onboards/<slug>/chase.mp4" }
+                All cams of a lap must be trimmed to the same start (Claude does this).
+         poster image shown before playing (optional)
+         notes  optional text under the video
+       hidden: true on a page hides it until you're ready. */
     onboards: [
       {
         slug: "sim-onboards",
         title: "Sim onboards",
-        intro: "Onboard laps from iRacing.",
-        videos: [
-          // { title: "Daytona 24, night stint", date: "2026", track: "Daytona International Speedway", car: "", youtube: "VIDEO_ID", notes: "" },
+        intro: "Hotlaps and personal bests. Filter by sim, class, car, or track, then open a lap to switch between cameras while it plays.",
+        filters: ["sim", "class", "car", "track"],
+        columns: ["sim", "car", "track", "time", "date"],
+        laps: [
+          {
+            slug: "oschersleben-gp-mercedes-amg-gt4",
+            sim: "iRacing",
+            car: "Mercedes-AMG GT4",
+            class: "GT4",
+            track: "Motorsport Arena Oschersleben - Grand Prix",
+            time: "1:30.197",
+            date: "2026-05-02",
+            poster: "assets/onboards/oschersleben-gp-mercedes-amg-gt4/poster.jpg",
+            cams: [
+              { name: "Roll bar", src: "assets/onboards/oschersleben-gp-mercedes-amg-gt4/roll-bar.mp4" },
+              { name: "Chase", src: "assets/onboards/oschersleben-gp-mercedes-amg-gt4/chase.mp4" },
+              { name: "TV1", src: "assets/onboards/oschersleben-gp-mercedes-amg-gt4/tv1.mp4" },
+            ],
+          },
         ],
       },
       {
         slug: "karting-onboards",
         title: "Karting onboards",
         intro: "Onboard laps from the kart.",
-        videos: [
-          // { title: "Track record lap", date: "2025", track: "K1 Speed Jessup", car: "", youtube: "VIDEO_ID", notes: "" },
-        ],
+        filters: ["track", "kart"],
+        columns: ["track", "kart", "time", "date"],
+        laps: [],
       },
     ],
   },

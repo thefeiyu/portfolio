@@ -35,10 +35,16 @@
     { id: "publications", file: "publications.md", title: "Publications", render: publications },
     ...(S.motorsports ? [
       { id: "motorsports", file: "motorsports/", title: "Motorsports", render: motorsports },
-      ...(S.motorsports.onboards || []).filter((o) => !o.hidden).map((o) => ({
-        id: "motorsports/" + o.slug, file: "motorsports/" + o.slug + ".md",
-        title: o.title, parent: "motorsports", render: () => onboards(o),
-      })),
+      ...(S.motorsports.onboards || []).filter((o) => !o.hidden).flatMap((o) => [
+        { id: "motorsports/" + o.slug, file: "motorsports/" + o.slug + ".md",
+          title: o.title, parent: "motorsports", render: () => onboards(o), after: () => setupOnboards(o) },
+        // lap pages: reachable by link, not listed in the tree
+        ...(o.laps || []).map((lap) => ({
+          id: `motorsports/${o.slug}/${lap.slug}`, file: `motorsports/${o.slug}/${lap.slug}.md`,
+          title: `${lap.car}, ${lap.track}`, parent: "motorsports/" + o.slug,
+          render: () => lapPage(o, lap), after: () => setupPlayer(lap),
+        })),
+      ]),
     ] : []),
     { id: "contact", file: "contact.md", title: "Contact", render: contact },
   ];
@@ -215,25 +221,187 @@
       ${groups(M.achievements)}`;
   }
 
-  /* ---------- onboard videos ---------- */
-  function video(v) {
-    const player = v.youtube
-      ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}" title="${v.title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
-      : v.file ? `<div class="video"><video src="${v.file}" controls preload="metadata"${v.poster ? ` poster="${v.poster}"` : ""}></video></div>` : "";
-    return `<section class="onboard">
-      <h2>${v.title}</h2>
-      <p class="meta">${[v.date, v.track, v.car].filter(Boolean).join(" / ")}</p>
-      ${player}
-      ${v.notes ? `<p>${v.notes}</p>` : ""}
-    </section>`;
-  }
+  /* ---------- onboards: filterable lap list ---------- */
+  const FIELD_LABELS = { sim: "Sim", car: "Car", class: "Class", track: "Track", kart: "Kart", time: "Time", date: "Date set" };
+  const fieldLabel = (o, k) => (o.fields && o.fields[k]) || FIELD_LABELS[k] || k.charAt(0).toUpperCase() + k.slice(1);
+  const valuesOf = (lap, k) => [].concat(lap[k] == null ? [] : lap[k]).filter((v) => v !== "");
+  const lapSeconds = (t) => String(t || "").split(":").reduce((acc, p) => acc * 60 + parseFloat(p || 0), 0);
+  const lapDate = (d) => {
+    if (!d) return "";
+    const x = new Date(d + "T12:00:00");
+    return isNaN(x) ? d : x.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  };
+  const cell = (k, lap) => (k === "date" ? lapDate(lap.date) : valuesOf(lap, k).join(", "));
+  const esc = (x) => String(x).replace(/"/g, "&quot;");
+  const obState = {};   // per page: { filters: { key: Set }, sort: { key, dir } }, kept while you browse
+
   function onboards(o) {
-    const vids = o.videos || [];
+    const laps = o.laps || [];
     return `<p class="crumb"><a href="#motorsports">motorsports/</a></p>
       <h1>${o.title.toLowerCase()}</h1>
       ${o.intro ? `<p class="lede">${o.intro}</p>` : ""}
-      ${vids.length ? list(vids, video) : `<p class="empty">Onboard videos are on the way.</p>`}`;
+      ${laps.length
+        ? `<div class="ob-filters" aria-label="Filters"></div><div class="ob-results" aria-live="polite"></div>`
+        : `<p class="empty">Onboard videos are on the way.</p>`}`;
   }
+  function setupOnboards(o) {
+    const laps = o.laps || [];
+    if (!laps.length) return;
+    const st = obState[o.slug] || (obState[o.slug] = { filters: {}, sort: { key: "date", dir: -1 } });
+    const keys = o.filters || [];
+    keys.forEach((k) => { st.filters[k] = st.filters[k] || new Set(); });
+    const cols = o.columns || ["sim", "car", "track", "time", "date"];
+    const fBox = page.querySelector(".ob-filters"), rBox = page.querySelector(".ob-results");
+    const passes = (lap, skip) => keys.every((k) => k === skip || !st.filters[k].size || valuesOf(lap, k).some((v) => st.filters[k].has(v)));
+
+    function draw() {
+      const active = keys.some((k) => st.filters[k].size);
+      fBox.innerHTML = keys.map((k) => {
+        const all = [...new Set(laps.flatMap((l) => valuesOf(l, k)))].sort((x, y) => String(x).localeCompare(String(y)));
+        if (!all.length) return "";
+        return `<div class="ob-facet"><span class="ob-facet-label">${fieldLabel(o, k)}</span><div class="chips">${all.map((v) => {
+          const n = laps.filter((l) => passes(l, k) && valuesOf(l, k).includes(v)).length;
+          const on = st.filters[k].has(v);
+          return `<button type="button" class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${!n && !on ? " disabled" : ""}>${v}<span class="chip-n">${n}</span></button>`;
+        }).join("")}</div></div>`;
+      }).join("") + (active ? `<button type="button" class="ob-clear">Clear filters</button>` : "");
+
+      const { key, dir } = st.sort;
+      const rows = laps.filter((l) => passes(l)).sort((x, y) => {
+        const a = key === "time" ? lapSeconds(x.time) : key === "date" ? (x.date || "") : cell(key, x).toLowerCase();
+        const b = key === "time" ? lapSeconds(y.time) : key === "date" ? (y.date || "") : cell(key, y).toLowerCase();
+        return (a < b ? -1 : a > b ? 1 : 0) * dir || lapSeconds(x.time) - lapSeconds(y.time);
+      });
+      rBox.innerHTML = `<p class="meta ob-count">${rows.length} of ${laps.length} lap${laps.length === 1 ? "" : "s"}</p>
+        <table class="laps">
+          <thead><tr>${cols.map((c) => `<th scope="col" aria-sort="${key === c ? (dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="sort" data-sort="${c}">${fieldLabel(o, c)}${key === c ? (dir > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("")}</tr></thead>
+          <tbody>${rows.map((l) => `<tr>${cols.map((c, i) => `<td data-label="${fieldLabel(o, c)}" class="col-${c}">${i === 0 ? `<a class="row-link" href="#motorsports/${o.slug}/${l.slug}">${cell(c, l)}</a>` : cell(c, l)}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table>
+        ${rows.length ? "" : `<p class="empty">No laps match these filters.</p>`}`;
+    }
+    page.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip"), sort = e.target.closest(".sort");
+      if (chip) {
+        const set = st.filters[chip.dataset.k], v = chip.dataset.v;
+        set.has(v) ? set.delete(v) : set.add(v);
+        draw(); const again = page.querySelector(`.chip[data-k="${chip.dataset.k}"][data-v="${esc(v)}"]`); if (again) again.focus();
+      } else if (e.target.closest(".ob-clear")) {
+        keys.forEach((k) => st.filters[k].clear()); draw(); const f = page.querySelector(".chip"); if (f) f.focus();
+      } else if (sort) {
+        const k = sort.dataset.sort;
+        st.sort = { key: k, dir: st.sort.key === k ? -st.sort.dir : (k === "date" ? -1 : 1) };
+        draw(); page.querySelector(`.sort[data-sort="${k}"]`).focus();
+      }
+    });
+    draw();
+  }
+
+  /* ---------- onboards: lap page with synced camera switching ---------- */
+  // Every camera of a lap is trimmed to the same start, so switching just
+  // means jumping the new camera to the current time and swapping it in.
+  function lapPage(o, lap) {
+    const cams = lap.cams || [];
+    const facts = (o.columns || ["sim", "car", "track", "time", "date"]);
+    const i = o.laps.indexOf(lap), prev = o.laps[i - 1], next = o.laps[i + 1];
+    return `<p class="crumb"><a href="#motorsports">motorsports/</a><a href="#motorsports/${o.slug}">${o.slug}/</a></p>
+      <h1>${lap.car}</h1>
+      <dl class="lap-facts">${facts.map((k) => `<div class="fact-${k}"><dt>${fieldLabel(o, k)}</dt><dd>${cell(k, lap) || "–"}</dd></div>`).join("")}</dl>
+      ${cams.length ? `
+      <div class="cams" role="group" aria-label="Camera">${cams.map((c, n) => `<button type="button" class="cam-btn" data-cam="${n}" aria-pressed="${n === 0}">${c.name}<kbd>${n + 1}</kbd></button>`).join("")}</div>
+      <div class="player" tabindex="-1">
+        <div class="screens">${cams.map((c, n) => `<video class="screen${n === 0 ? " on" : ""}" src="${c.src}" preload="${n === 0 ? "auto" : "metadata"}" playsinline${n ? " muted" : ""}${lap.poster ? ` poster="${lap.poster}"` : ""} aria-label="${esc(c.name)} camera"${n ? ' aria-hidden="true"' : ""}></video>`).join("")}
+          <button type="button" class="big-play" aria-label="Play">▶</button>
+        </div>
+        <div class="controls">
+          <button type="button" class="ctl play" aria-label="Play">▶</button>
+          <span class="clock meta"><span class="cur">0:00</span> / <span class="dur">0:00</span></span>
+          <input type="range" class="scrub" min="0" max="100" step="0.01" value="0" aria-label="Seek">
+          <button type="button" class="ctl mute" aria-label="Mute">🔊</button>
+          <button type="button" class="ctl fs" aria-label="Fullscreen">⛶</button>
+        </div>
+      </div>
+      <p class="meta player-hint">Keys: 1–${cams.length} switch camera, space play/pause, ← → skip 5 s, M mute, F fullscreen.</p>` : `<p class="empty">Video coming soon.</p>`}
+      ${lap.notes ? `<p>${lap.notes}</p>` : ""}
+      <nav class="pager" aria-label="More laps">
+        <span>${prev ? `<a href="#motorsports/${o.slug}/${prev.slug}">← ${prev.car}, ${prev.track}</a>` : ""}</span>
+        <span>${next ? `<a href="#motorsports/${o.slug}/${next.slug}">${next.car}, ${next.track} →</a>` : ""}</span>
+      </nav>`;
+  }
+
+  const clockText = (t) => { t = Math.max(0, t || 0); const m = Math.floor(t / 60); return `${m}:${String(Math.floor(t % 60)).padStart(2, "0")}`; };
+  function setupPlayer(lap) {
+    const box = page.querySelector(".player");
+    if (!box) return;
+    const vids = [...box.querySelectorAll("video.screen")];
+    const btns = [...page.querySelectorAll(".cam-btn")];
+    const playBtn = box.querySelector(".play"), big = box.querySelector(".big-play"), muteBtn = box.querySelector(".mute");
+    const scrub = box.querySelector(".scrub"), cur = box.querySelector(".cur"), dur = box.querySelector(".dur");
+    let on = 0, muted = false, switching = false, raf = 0;
+    const v = () => vids[on];
+
+    const paint = () => {
+      const a = v(); const d = a.duration || 0;
+      if (!scrub.matches(":active")) scrub.value = d ? (a.currentTime / d) * 100 : 0;
+      cur.textContent = clockText(a.currentTime); dur.textContent = clockText(d);
+      const playing = !a.paused && !a.ended;
+      playBtn.textContent = playing ? "❚❚" : "▶"; playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+      big.hidden = playing || a.currentTime > 0;
+    };
+    const loop = () => { paint(); raf = requestAnimationFrame(loop); };
+    vids.forEach((x) => ["loadedmetadata", "play", "pause", "ended", "seeked"].forEach((ev) => x.addEventListener(ev, paint)));
+
+    const toggle = () => { const a = v(); if (a.paused || a.ended) { a.play(); vids.forEach((x) => { if (x.preload !== "auto") x.preload = "auto"; }); } else a.pause(); };
+    function switchTo(n) {
+      if (n === on || n < 0 || n >= vids.length || switching) return;
+      const a = vids[on], b = vids[n], wasPlaying = !a.paused && !a.ended;
+      switching = true;
+      btns.forEach((x, i) => x.setAttribute("aria-pressed", i === n));
+      const finish = () => {
+        if (!switching) return;
+        b.classList.add("on"); b.removeAttribute("aria-hidden");
+        a.classList.remove("on"); a.setAttribute("aria-hidden", "true");
+        a.pause(); a.muted = true; b.muted = muted;
+        on = n; switching = false; paint();
+      };
+      b.muted = true;
+      b.currentTime = a.currentTime + (wasPlaying ? 0.06 : 0);   // small lead covers the seek
+      b.addEventListener("seeked", function go() {
+        b.removeEventListener("seeked", go);
+        if (!wasPlaying) return finish();
+        b.play().then(() => {
+          if (b.requestVideoFrameCallback) b.requestVideoFrameCallback(() => { b.currentTime = Math.max(b.currentTime, a.currentTime); finish(); });
+          else setTimeout(finish, 40);
+        }).catch(finish);
+      });
+      setTimeout(finish, 2000);   // never get stuck if a seek event is missed
+    }
+
+    btns.forEach((x) => x.addEventListener("click", () => switchTo(+x.dataset.cam)));
+    playBtn.addEventListener("click", toggle);
+    big.addEventListener("click", toggle);
+    vids.forEach((x) => x.addEventListener("click", toggle));
+    scrub.addEventListener("input", () => { const a = v(); if (a.duration) a.currentTime = (scrub.value / 100) * a.duration; });
+    muteBtn.addEventListener("click", () => { muted = !muted; v().muted = muted; muteBtn.textContent = muted ? "🔇" : "🔊"; muteBtn.setAttribute("aria-label", muted ? "Unmute" : "Mute"); });
+    box.querySelector(".fs").addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (box.requestFullscreen) box.requestFullscreen();
+      else if (v().webkitEnterFullscreen) v().webkitEnterFullscreen();   // iPhone: native player, single camera
+    });
+    const onKey = (e) => {
+      if (e.target.closest("input, textarea, select") && e.target !== scrub) return;
+      const k = e.key.toLowerCase();
+      if (/^[1-9]$/.test(k)) { switchTo(+k - 1); e.preventDefault(); }
+      else if (k === " " || k === "k") { if (e.target.closest("button")) return; toggle(); e.preventDefault(); }
+      else if (k === "arrowright" && e.target !== scrub) { v().currentTime += 5; }
+      else if (k === "arrowleft" && e.target !== scrub) { v().currentTime -= 5; }
+      else if (k === "m") muteBtn.click();
+      else if (k === "f") box.querySelector(".fs").click();
+    };
+    document.addEventListener("keydown", onKey);
+    raf = requestAnimationFrame(loop);
+    cleanup = () => { document.removeEventListener("keydown", onKey); cancelAnimationFrame(raf); vids.forEach((x) => x.pause()); };
+  }
+
   function groups(ach) {
     if (!ach || !ach.length) return "";
     // supports grouped lists ({ group, items }) or a plain list of results
@@ -351,7 +519,9 @@
   }
 
   /* ---------- routing ---------- */
+  let cleanup = null;   // set by pages that add global listeners (the video player)
   function route(moveFocus) {
+    if (cleanup) { cleanup(); cleanup = null; }
     const id = decodeURIComponent(location.hash.slice(1)) || "readme";
     let idx = views.findIndex((v) => v.id === id);
     if (idx < 0) idx = 0;
@@ -360,10 +530,14 @@
     if (v.after) v.after();
     pathEl.textContent = "~/" + v.file;
     document.title = v.id === "readme" ? S.name : `${v.title} | ${S.name}`;
-    currentId = v.id;
+    // lap pages aren't in the tree, so highlight the onboards page they belong to
+    const up = views.find((p) => p.id === v.parent);
+    const treeId = up && up.parent ? up.id : v.id;
+    if (up && up.parent) openFolders.add(up.parent);
+    currentId = treeId;
     if (v.parent) openFolders.add(v.parent);
     if (views.some((k) => k.parent === v.id)) openFolders.add(v.id);   // opening a folder's index expands it
-    buildDir(v.id);
+    buildDir(treeId);
     block.innerHTML = titleBlock(v, idx);
     closeDir();
     if (moveFocus) { window.scrollTo(0, 0); page.focus({ preventScroll: true }); }

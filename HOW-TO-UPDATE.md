@@ -23,8 +23,21 @@ Each model gets its own page. Add `sections` (headings, text, photos) the same w
 e.g. photos of the part in use. `hidden: true` hides a model or project without deleting it.
 Keep .glb files under ~10 MB so they load quickly.
 
-## Onboard videos
+## Onboard laps
 
-In content.js, motorsports > onboards. Add a line to a page's videos list:
-{ title: "Lap at Road America", date: "2026", track: "Road America", car: "Porsche 992 GT3 Cup", youtube: "VIDEO_ID", notes: "" },
-YouTube (unlisted is fine) is best. GitHub limits files to 100 MB, so only use file: "assets/onboards/x.mp4" for short clips.
+Laps live in content.js under motorsports > onboards > laps.
+Copy an existing lap block and change: slug, sim, car, class, track, time, date, cams.
+Use the exact names the sim uses (e.g. "Mercedes-AMG GT4").
+The first cam in the list is the default view (put cockpit first when you have it).
+
+New filter: give laps the new field (e.g. layout: "Grand Prix" or tags: ["night", "rain"])
+and add the field name to that page's filters list. Done.
+
+Videos go in assets/onboards/<slug>/. Every cam of one lap must be trimmed to the same
+start so switching stays in sync; send Claude the raw recordings and it will trim, sync
+and compress them.
+
+Note: GitHub's website only accepts files up to 25 MB. Onboard videos (~40 MB each) need
+GitHub Desktop (or git), which allows up to 100 MB per file. GitHub Pages sites are
+limited to about 1 GB total, so move videos to external storage once you have many laps;
+then put the full URL in src.
