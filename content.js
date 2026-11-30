@@ -221,6 +221,61 @@ window.SITE = {
     },
   ],
 
+  /* ---------------- CAD ----------------
+     Each model gets a card on the cad.md page. The page only appears
+     in the directory once there's at least one model here.
+
+     model     = a .glb file for the interactive 3D viewer (optional)
+     poster    = an image shown before the 3D model loads, or on its own
+                 if there's no model (optional, but recommended)
+     downloads = files people can download, like STEP or STL (optional)
+     links     = e.g. a public Onshape link (optional)
+     project   = slug of a project page to link to, like "go-kart" (optional)
+     orientation = rotate a model that loads sideways, e.g. "0deg -90deg 0deg"
+
+     Put the files in assets/cad/, then copy one of the entries below.
+  */
+  cad: [
+    {
+      title: "Go-kart chassis",
+      date: "2021",
+      software: "Onshape",
+      description: "Roll-cage frame for my 670cc go-kart, modeled with angled sketch planes and Onshape’s beam tool in 1-inch schedule 40 pipe.",
+      model: "assets/cad/go-kart-chassis.glb",
+      poster: "assets/cad/go-kart-chassis.jpg",
+      posterAlt: "Render of a triangulated tube-frame go-kart chassis",
+      project: "go-kart",
+      downloads: [{ label: "STEP", url: "assets/cad/go-kart-chassis.step" }],
+    },
+    {
+      title: "NER steering wheel prototype",
+      software: "Onshape",
+      model: "assets/cad/ner-steering-wheel.glb",
+      poster: "assets/cad/ner-steering-wheel.jpg",
+      posterAlt: "Render of a flat steering wheel plate with button holes and contoured grips",
+      downloads: [{ label: "STEP", url: "assets/cad/ner-steering-wheel.step" }],
+    },
+    {
+      title: "Perching mechanism",
+      date: "2020 – 2023",
+      software: "Onshape",
+      description: "Passive perching mechanism for flying robots, from my research at Colorado State’s Adaptive Robotics Lab.",
+      model: "assets/cad/perching-mechanism.glb",
+      poster: "assets/cad/perching-mechanism.jpg",
+      posterAlt: "Render of a multi-part perching mechanism assembly above a clear suction cup",
+      project: "perching-robot",
+      downloads: [{ label: "STEP", url: "assets/cad/perching-mechanism.step" }],
+    },
+    {
+      title: "Gauge housing",
+      software: "Onshape",
+      model: "assets/cad/gauge-housing.glb",
+      poster: "assets/cad/gauge-housing.jpg",
+      posterAlt: "Render of a curved green housing with a round gauge opening",
+      downloads: [{ label: "STEP", url: "assets/cad/gauge-housing.step" }],
+    },
+  ],
+
   /* ---------------- MOTORSPORTS ----------------
      To add a result, copy a { year: ..., title: ..., detail: ... } line
      into the right group. Add a whole new group (e.g. "Motorcycles")

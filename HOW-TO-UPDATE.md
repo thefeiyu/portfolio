@@ -16,3 +16,7 @@ Preview: double-click index.html. Publish: commit and push to GitHub.
 
 Add a race result: in content.js, under `motorsports` > `achievements`, copy a line like
 { year: "2025", title: "P2, Series Round 3", detail: "" }, and keep newest first.
+
+Add a CAD model: export a .glb (for the 3D viewer), a render image, and a STEP file.
+Put them in assets/cad/, then add an entry under `cad` in content.js (an example is there).
+Keep .glb files under ~10 MB so they load quickly.

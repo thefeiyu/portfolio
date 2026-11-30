@@ -22,6 +22,7 @@
       id: "projects/" + p.slug, file: "projects/" + p.slug + ".md",
       title: p.title, parent: "projects", render: () => project(p),
     })),
+    ...(S.cad && S.cad.length ? [{ id: "cad", file: "cad.md", title: "CAD", render: cadPage, after: setupCad }] : []),
     ...(S.motorsports ? [{ id: "motorsports", file: "motorsports.md", title: "Motorsports", render: motorsports }] : []),
     { id: "publications", file: "publications.md", title: "Publications", render: publications },
     { id: "contact", file: "contact.md", title: "Contact", render: contact },
@@ -182,6 +183,80 @@
       <dl class="log results">${list(g.items, (a) => `<dt>${a.year || ""}</dt><dd><strong>${a.title}</strong>${a.detail ? `<span class="meta result-detail">${a.detail}</span>` : ""}</dd>`)}</dl>`);
   }
 
+  /* ---------- CAD models ---------- */
+  // Google's <model-viewer>, loaded only when someone opens a 3D model
+  const MODEL_VIEWER = "https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js";
+  let viewerLoad = null;
+  function loadViewer() {
+    if (!viewerLoad) {
+      viewerLoad = new Promise((resolve, reject) => {
+        const tag = document.createElement("script");
+        tag.type = "module";
+        tag.src = MODEL_VIEWER;
+        tag.onload = resolve;
+        tag.onerror = () => { viewerLoad = null; reject(); };
+        document.head.appendChild(tag);
+      });
+    }
+    return viewerLoad;
+  }
+  function cadPage() {
+    return `<h1>cad</h1>
+      <p class="lede">${S.cadIntro || "Models I’ve designed. Drag to rotate, scroll or pinch to zoom."}</p>
+      ${list(S.cad, (m, i) => `
+        <section class="cad-item">
+          <h2>${m.title}</h2>
+          <p class="meta">${[m.date, m.software].filter(Boolean).join(" / ")}</p>
+          <div class="cad-stage" data-i="${i}">
+            ${m.poster ? `<img src="${m.poster}" alt="${m.posterAlt || "Render of " + m.title}" loading="lazy">` : ""}
+            ${m.model ? `<button class="btn btn-primary cad-load" type="button">View in 3D</button>` : ""}
+          </div>
+          ${m.description ? `<p>${m.description}</p>` : ""}
+          ${(m.downloads && m.downloads.length) || (m.links && m.links.length) || m.project ? `<ul class="links">
+            ${m.project && S.projects.some((p) => p.slug === m.project) ? `<li><a class="btn" href="#projects/${m.project}">Read the project write-up</a></li>` : ""}
+            ${list(m.downloads, (d) => `<li><a class="btn" href="${d.url}" download>Download ${d.label}</a></li>`)}
+            ${list(m.links, (l) => `<li>${ext(l.url, l.label).replace("<a ", '<a class="btn" ')}</li>`)}
+          </ul>` : ""}
+        </section>`)}`;
+  }
+  function showModel(stage) {
+    const m = S.cad[+stage.dataset.i];
+    const btn = stage.querySelector(".cad-load");
+    if (btn) { btn.disabled = true; btn.textContent = "Loading 3D model…"; }
+    loadViewer().then(() => {
+      const mv = document.createElement("model-viewer");
+      mv.setAttribute("src", m.model);
+      if (m.poster) mv.setAttribute("poster", m.poster);
+      mv.setAttribute("alt", "Interactive 3D model of " + m.title);
+      mv.setAttribute("camera-controls", "");
+      mv.setAttribute("touch-action", "pan-y");
+      mv.setAttribute("shadow-intensity", "1");
+      mv.setAttribute("environment-image", "neutral");
+      mv.setAttribute("exposure", "1");
+      if (m.orientation) mv.setAttribute("orientation", m.orientation);
+      mv.addEventListener("error", () => {
+        stage.innerHTML = `<p class="cad-error">The 3D model couldn’t be loaded. Check that the file exists at ${m.model}.</p>`;
+      });
+      stage.innerHTML = "";
+      stage.classList.add("live");
+      stage.appendChild(mv);
+    }).catch(() => {
+      if (btn) { btn.disabled = false; btn.textContent = "Try loading 3D again"; }
+      stage.insertAdjacentHTML("beforeend", `<p class="cad-error">The 3D viewer couldn’t load. Check your connection and try again.</p>`);
+    });
+  }
+  function setupCad() {
+    page.querySelectorAll(".cad-stage").forEach((stage) => {
+      const m = S.cad[+stage.dataset.i];
+      if (!m.model) return;
+      if (!m.poster) { showModel(stage); return; }   // no image: load the 3D model right away
+      stage.querySelector(".cad-load").addEventListener("click", () => {
+        stage.querySelectorAll(".cad-error").forEach((e) => e.remove());
+        showModel(stage);
+      });
+    });
+  }
+
   function publications() {
     return `<h1>publications</h1>${pubList()}`;
   }
@@ -207,6 +282,7 @@
     if (idx < 0) idx = 0;
     const v = views[idx];
     page.innerHTML = v.render();
+    if (v.after) v.after();
     pathEl.textContent = "~/" + v.file;
     document.title = v.id === "readme" ? S.name : `${v.title} | ${S.name}`;
     dir.querySelectorAll("a").forEach((a) =>
