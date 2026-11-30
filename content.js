@@ -28,7 +28,7 @@ window.SITE = {
   about: [
     "I’m a mechanical engineering student at Northeastern, graduating in May 2028. Most recently I spent eight months as a thermal systems engineering co-op at Bosch, rebuilding a test bench for electric-vehicle thermal management.",
     "Before that I did research on passive perching mechanisms for flying robots at Colorado State’s Adaptive Robotics Lab, which led to two publications, and built a Python interface for FPGA stochastic computing at MIT.",
-    "Outside of work I race karts and sim, restore watches, ride motorcycles, and ski.",
+    "Outside of work I race karts and sim race, restore watches, ride motorcycles, and snowsports.",
   ],
 
   contactNote: "The best way to reach me is email. I’m happy to talk about co-ops, research, or anything with an engine.",
