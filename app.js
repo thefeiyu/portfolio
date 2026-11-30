@@ -33,7 +33,13 @@
       })),
     ] : []),
     { id: "publications", file: "publications.md", title: "Publications", render: publications },
-    ...(S.motorsports ? [{ id: "motorsports", file: "motorsports.md", title: "Motorsports", render: motorsports }] : []),
+    ...(S.motorsports ? [
+      { id: "motorsports", file: "motorsports/", title: "Motorsports", render: motorsports },
+      ...(S.motorsports.onboards || []).filter((o) => !o.hidden).map((o) => ({
+        id: "motorsports/" + o.slug, file: "motorsports/" + o.slug + ".md",
+        title: o.title, parent: "motorsports", render: () => onboards(o),
+      })),
+    ] : []),
     { id: "contact", file: "contact.md", title: "Contact", render: contact },
   ];
 
@@ -207,6 +213,26 @@
         </ul>
       </aside>` : ""}
       ${groups(M.achievements)}`;
+  }
+
+  /* ---------- onboard videos ---------- */
+  function video(v) {
+    const player = v.youtube
+      ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}" title="${v.title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
+      : v.file ? `<div class="video"><video src="${v.file}" controls preload="metadata"${v.poster ? ` poster="${v.poster}"` : ""}></video></div>` : "";
+    return `<section class="onboard">
+      <h2>${v.title}</h2>
+      <p class="meta">${[v.date, v.track, v.car].filter(Boolean).join(" / ")}</p>
+      ${player}
+      ${v.notes ? `<p>${v.notes}</p>` : ""}
+    </section>`;
+  }
+  function onboards(o) {
+    const vids = o.videos || [];
+    return `<p class="crumb"><a href="#motorsports">motorsports/</a></p>
+      <h1>${o.title.toLowerCase()}</h1>
+      ${o.intro ? `<p class="lede">${o.intro}</p>` : ""}
+      ${vids.length ? list(vids, video) : `<p class="empty">Onboard videos are on the way.</p>`}`;
   }
   function groups(ach) {
     if (!ach || !ach.length) return "";

@@ -396,6 +396,16 @@ window.SITE = {
     // year can be "" for results without a single date.
     achievements: [
       {
+        group: "Sim racing",
+        items: [
+          { year: "2026", title: "iRacing Sports Car Challenge by Falken Tyre", detail: "Season 2, Division 3 champion" },
+          { year: "2026", title: "iRacing GT4 Falken Tyre Challenge", detail: "Season 2, Division 3 champion" },
+          { year: "2026", title: "24H of Daytona", detail: "Division 1, top-5 class finish" },
+          { year: "2024", title: "WSS MX-5 Cup Summer Championship", detail: "P7 finish" },
+          { year: "2024", title: "Hyundai N Virtual Cup", detail: "Regional qualifier" },
+        ],
+      },
+      {
         group: "Karting",
         items: [
           { year: "2025", title: "K1 Speed Jessup former track record holder", detail: "New track layout" },
@@ -404,16 +414,6 @@ window.SITE = {
           { year: "", title: "K1 Speed Teen League winner", detail: "1× win" },
           { year: "", title: "K1 Speed Teen League podiums", detail: "2× podiums" },
           { year: "", title: "K1 Speed Adult League podium", detail: "1× podium" },
-        ],
-      },
-      {
-        group: "Sim racing",
-        items: [
-          { year: "2026", title: "iRacing Sports Car Challenge by Falken Tyre", detail: "Season 2, Division 3 champion" },
-          { year: "2026", title: "iRacing GT4 Falken Tyre Challenge", detail: "Season 2, Division 3 champion" },
-          { year: "2026", title: "24H of Daytona", detail: "Division 1, top-5 class finish" },
-          { year: "2024", title: "WSS MX-5 Cup Summer Championship", detail: "P7 finish" },
-          { year: "2024", title: "Hyundai N Virtual Cup", detail: "Regional qualifier" },
         ],
       },
     ],
@@ -427,6 +427,30 @@ window.SITE = {
       // mediaKit: "assets/media-kit.pdf",   // optional: uncomment if you make one
       emailSubject: "Sponsorship inquiry",
     },
+
+    /* Onboard pages, under motorsports in the tree.
+       Each video: { title, date, track, car, youtube, notes }
+       youtube = the video ID, e.g. "dQw4w9WgXcQ" from youtube.com/watch?v=dQw4w9WgXcQ
+       Or use file: "assets/onboards/lap.mp4" for a short clip (keep under ~50 MB).
+       hidden: true hides a page until you're ready. */
+    onboards: [
+      {
+        slug: "sim-onboards",
+        title: "Sim onboards",
+        intro: "Onboard laps from iRacing.",
+        videos: [
+          // { title: "Daytona 24, night stint", date: "2026", track: "Daytona International Speedway", car: "", youtube: "VIDEO_ID", notes: "" },
+        ],
+      },
+      {
+        slug: "karting-onboards",
+        title: "Karting onboards",
+        intro: "Onboard laps from the kart.",
+        videos: [
+          // { title: "Track record lap", date: "2025", track: "K1 Speed Jessup", car: "", youtube: "VIDEO_ID", notes: "" },
+        ],
+      },
+    ],
   },
 
   /* ---------------- PUBLICATIONS ---------------- */

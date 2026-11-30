@@ -22,3 +22,9 @@ Put them in assets/cad/, then copy an entry under `cad` in content.js and give i
 Each model gets its own page. Add `sections` (headings, text, photos) the same way as projects,
 e.g. photos of the part in use. `hidden: true` hides a model or project without deleting it.
 Keep .glb files under ~10 MB so they load quickly.
+
+## Onboard videos
+
+In content.js, motorsports > onboards. Add a line to a page's videos list:
+{ title: "Lap at Road America", date: "2026", track: "Road America", car: "Porsche 992 GT3 Cup", youtube: "VIDEO_ID", notes: "" },
+YouTube (unlisted is fine) is best. GitHub limits files to 100 MB, so only use file: "assets/onboards/x.mp4" for short clips.
