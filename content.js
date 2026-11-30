@@ -302,6 +302,7 @@ window.SITE = {
       slug: "exv-mounts",
       title: "EXV mounts",
       date: "2026",
+      software: "SolidWorks",
       tags: ["CNC machining", "aluminum", "80/20", "test bench"],
       description: "On our EV thermal test bench at Bosch, the electronic expansion valves (EXVs) were suspended by the copper tubing connected to them. That put stress on the joints and led to failures and leaks. I designed and CNC machined aluminum mounts for two valves, then mounted them on added 80/20 supports so the copper connections no longer carry the valves’ weight.",
       model: "assets/cad/exv-mounts.glb",
@@ -313,6 +314,7 @@ window.SITE = {
     {
       slug: "condensate-line-bracket",
       title: "Condensate line bracket",
+      software: "SolidWorks",
       date: "2026",
       tags: ["3D printing", "80/20", "test bench", "humidity testing"],
       description: "A 3D-printed bracket for routing the condensate drain line on our EV thermal test bench at Bosch. It installs on the 80/20 frame with a quarter-turn T-slot key, the same one used on my cable strain relief, and the drain tubing simply clips in. That made it easy to mass produce and quick to install along the whole run.",
