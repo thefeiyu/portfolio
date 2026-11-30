@@ -46,43 +46,43 @@ window.SITE = {
   projectsIntro: "Things I’ve designed, built, and tested, at work, in the lab, and in the garage.",
 
   projects: [
-    {
-      slug: "minibike",
-      title: "Compact storable minibike",
-      dates: "Sep 2026 – present",
-      status: "in progress",
-      context: "personal project",
-      featured: true,
-      // cover: "assets/minibike-cover.jpg",
-      tags: ["CAD", "fabrication", "welding", "powertrain"],
-      summary: "A collapsible minibike inspired by the WWII Welbike, designed to be fuel efficient and to fold down small enough to store anywhere.",
-      sections: [
-        {
-          heading: "goals",
-          bullets: [
-            "Fold down into a compact package for storage and transport",
-            "Stay fuel efficient for short-range trips",
-            // add your target dimensions, weight, engine, etc.
-          ],
-        },
-        {
-          heading: "design",
-          paragraphs: [
-            "Replace this with how the folding mechanism works, frame material choices, and what you learned from the original Welbike.",
-          ],
-          images: [
-            // { src: "assets/minibike-cad.png", caption: "Folding frame in Onshape" },
-          ],
-        },
-      ],
-      log: [
-        { date: "Sep 2026", text: "Started the project." },
-        // { date: "Dec 2026", text: "Frame welded and test-folded." },
-      ],
-      links: [
-        // { label: "Onshape model", url: "https://..." },
-      ],
-    },
+    // {
+    //   slug: "minibike",
+    //   title: "Compact storable minibike",
+    //   dates: "Sep 2026 – present",
+    //   status: "in progress",
+    //   context: "personal project",
+    //   featured: true,
+    //   // cover: "assets/minibike-cover.jpg",
+    //   tags: ["CAD", "fabrication", "welding", "powertrain"],
+    //   summary: "A collapsible minibike inspired by the WWII Welbike, designed to be fuel efficient and to fold down small enough to store anywhere.",
+    //   sections: [
+    //     {
+    //       heading: "goals",
+    //       bullets: [
+    //         "Fold down into a compact package for storage and transport",
+    //         "Stay fuel efficient for short-range trips",
+    //         // add your target dimensions, weight, engine, etc.
+    //       ],
+    //     },
+    //     {
+    //       heading: "design",
+    //       paragraphs: [
+    //         "Replace this with how the folding mechanism works, frame material choices, and what you learned from the original Welbike.",
+    //       ],
+    //       images: [
+    //         // { src: "assets/minibike-cad.png", caption: "Folding frame in Onshape" },
+    //       ],
+    //     },
+    //   ],
+    //   log: [
+    //     { date: "Sep 2026", text: "Started the project." },
+    //     // { date: "Dec 2026", text: "Frame welded and test-folded." },
+    //   ],
+    //   links: [
+    //     // { label: "Onshape model", url: "https://..." },
+    //   ],
+    // },
 
     {
       slug: "ev-test-bench",
