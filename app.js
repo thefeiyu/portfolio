@@ -43,20 +43,22 @@
   function line(prefix, v, label, current) {
     return `<a href="#${v.id}" data-id="${v.id}"${v.id === current ? ' aria-current="page"' : ""}><span class="branch" aria-hidden="true">${prefix}</span>${label || v.file}</a>`;
   }
+  // names in the tree drop ".md" and the trailing "/"
+  const treeName = (v) => (v.parent ? v.id.split("/")[1] : v.file.replace(/\.md$|\/$/, ""));
   function buildDir(current) {
     const top = views.filter((v) => !v.parent);
     let html = `<div class="tree-root">~/</div>`;
     top.forEach((v, i) => {
       const last = i === top.length - 1;
       const kids = views.filter((k) => k.parent === v.id);
-      if (!kids.length) { html += line(last ? "└── " : "├── ", v, null, current); return; }
+      if (!kids.length) { html += line(last ? "└─ " : "├─ ", v, treeName(v), current); return; }
       const open = openFolders.has(v.id);
       html += `<div class="folder-row">
-        <span class="branch" aria-hidden="true">${last ? "└── " : "├── "}</span><button class="fold" type="button" data-folder="${v.id}"
-          aria-expanded="${open}" aria-controls="kids-${v.id}" aria-label="${open ? "Collapse" : "Expand"} ${v.file}">${open ? "▾" : "▸"}</button><a href="#${v.id}" data-id="${v.id}"${v.id === current ? ' aria-current="page"' : ""}>${v.file}</a>
+        <span class="branch" aria-hidden="true">${last ? "└─ " : "├─ "}</span><a href="#${v.id}" data-id="${v.id}"${v.id === current ? ' aria-current="page"' : ""}>${treeName(v)}</a><button class="fold" type="button" data-folder="${v.id}"
+          aria-expanded="${open}" aria-controls="kids-${v.id}" aria-label="${open ? "Collapse" : "Expand"} ${treeName(v)}">${open ? "−" : "+"}</button>
       </div>
       <div class="folder-kids" id="kids-${v.id}"${open ? "" : " hidden"}>${kids.map((k, j) =>
-        line((last ? "    " : "│   ") + (j === kids.length - 1 ? "└── " : "├── "), k, k.file.split("/")[1], current)).join("")}</div>`;
+        line((last ? "   " : "│  ") + (j === kids.length - 1 ? "└─ " : "├─ "), k, treeName(k), current)).join("")}</div>`;
     });
     dir.innerHTML = html.replace(/>\s+</g, "><");   // the tree is whitespace-sensitive
   }
