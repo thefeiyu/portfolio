@@ -18,5 +18,7 @@ Add a race result: in content.js, under `motorsports` > `achievements`, copy a l
 { year: "2025", title: "P2, Series Round 3", detail: "" }, and keep newest first.
 
 Add a CAD model: export a .glb (for the 3D viewer), a render image, and a STEP file.
-Put them in assets/cad/, then add an entry under `cad` in content.js (an example is there).
+Put them in assets/cad/, then copy an entry under `cad` in content.js and give it a unique `slug`.
+Each model gets its own page. Add `sections` (headings, text, photos) the same way as projects,
+e.g. photos of the part in use. `hidden: true` hides a model or project without deleting it.
 Keep .glb files under ~10 MB so they load quickly.

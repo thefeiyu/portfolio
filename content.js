@@ -222,8 +222,13 @@ window.SITE = {
   ],
 
   /* ---------------- CAD ----------------
-     Each model gets a card on the cad.md page. The page only appears
-     in the directory once there's at least one model here.
+     Each model gets its own page at cad/<slug>.md, listed on the cad/
+     index. The folder only appears once there's at least one model.
+
+     slug      = short name for the web address (lowercase, dashes)
+     hidden    = true hides the model without deleting it
+     sections  = optional write-up, exactly like projects: headings,
+                 paragraphs, bullets, and images (e.g. photos in use)
 
      model     = a .glb file for the interactive 3D viewer (optional)
      poster    = an image shown before the 3D model loads, or on its own
@@ -237,6 +242,7 @@ window.SITE = {
   */
   cad: [
     {
+      slug: "go-kart-chassis",
       title: "Go-kart chassis",
       date: "2021",
       software: "Onshape",
@@ -246,8 +252,19 @@ window.SITE = {
       posterAlt: "Render of a triangulated tube-frame go-kart chassis",
       project: "go-kart",
       downloads: [{ label: "STEP", url: "assets/cad/go-kart-chassis.step" }],
+      sections: [
+        {
+          heading: "built",
+          paragraphs: ["I welded the real frame from this model in 1-inch schedule 40 pipe, then fitted it with a 670cc V-twin and a torque converter."],
+          images: [
+            { src: "assets/go-kart/full-frame.jpg", caption: "The finished frame on the welding table" },
+            { src: "assets/go-kart/finished-kart.jpg", caption: "Assembled with seat, steering, and wheels" },
+          ],
+        },
+      ],
     },
     {
+      slug: "ner-steering-wheel",
       title: "NER steering wheel prototype",
       software: "Onshape",
       model: "assets/cad/ner-steering-wheel.glb",
@@ -256,6 +273,7 @@ window.SITE = {
       downloads: [{ label: "STEP", url: "assets/cad/ner-steering-wheel.step" }],
     },
     {
+      slug: "perching-mechanism",
       title: "Perching mechanism",
       date: "2020 – 2023",
       software: "Onshape",
@@ -267,6 +285,7 @@ window.SITE = {
       downloads: [{ label: "STEP", url: "assets/cad/perching-mechanism.step" }],
     },
     {
+      slug: "gauge-housing",
       title: "Gauge housing",
       software: "Onshape",
       model: "assets/cad/gauge-housing.glb",

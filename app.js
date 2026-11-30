@@ -3,6 +3,9 @@
   "use strict";
   const S = window.SITE;
   S.projects = (S.projects || []).filter((p) => !p.hidden);   // hidden: true removes a project everywhere
+  const slugify = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  S.cad = (S.cad || []).filter((m) => !m.hidden);
+  S.cad.forEach((m) => { m.slug = m.slug || slugify(m.title); });
   const page = document.getElementById("page");
   const dir = document.getElementById("dir");
   const pathEl = document.getElementById("path");
@@ -22,32 +25,50 @@
       id: "projects/" + p.slug, file: "projects/" + p.slug + ".md",
       title: p.title, parent: "projects", render: () => project(p),
     })),
-    ...(S.cad && S.cad.length ? [{ id: "cad", file: "cad.md", title: "CAD", render: cadPage, after: setupCad }] : []),
+    ...(S.cad.length ? [
+      { id: "cad", file: "cad/", title: "CAD", render: cadIndex },
+      ...S.cad.map((m) => ({
+        id: "cad/" + m.slug, file: "cad/" + m.slug + ".md",
+        title: m.title, parent: "cad", render: () => cadPage(m), after: () => setupCad(m),
+      })),
+    ] : []),
     ...(S.motorsports ? [{ id: "motorsports", file: "motorsports.md", title: "Motorsports", render: motorsports }] : []),
     { id: "publications", file: "publications.md", title: "Publications", render: publications },
     { id: "contact", file: "contact.md", title: "Contact", render: contact },
   ];
 
   /* ---------- directory tree ---------- */
-  function line(prefix, v, label) {
-    return `<a href="#${v.id}" data-id="${v.id}"><span class="branch" aria-hidden="true">${prefix}</span>${label || v.file}</a>`;
+  // Folders (projects/, cad/) collapse. The folder you're in opens automatically.
+  const openFolders = new Set();
+  function line(prefix, v, label, current) {
+    return `<a href="#${v.id}" data-id="${v.id}"${v.id === current ? ' aria-current="page"' : ""}><span class="branch" aria-hidden="true">${prefix}</span>${label || v.file}</a>`;
   }
-  function buildDir() {
+  function buildDir(current) {
     const top = views.filter((v) => !v.parent);
     let html = `<div class="tree-root">~/</div>`;
     top.forEach((v, i) => {
       const last = i === top.length - 1;
-      html += line(last ? "└── " : "├── ", v);
-      if (v.id === "projects") {
-        const kids = views.filter((k) => k.parent === "projects");
-        kids.forEach((k, j) => {
-          const pre = (last ? "    " : "│   ") + (j === kids.length - 1 ? "└── " : "├── ");
-          html += line(pre, k, k.file.split("/")[1]);
-        });
-      }
+      const kids = views.filter((k) => k.parent === v.id);
+      if (!kids.length) { html += line(last ? "└── " : "├── ", v, null, current); return; }
+      const open = openFolders.has(v.id);
+      html += `<div class="folder-row">
+        <span class="branch" aria-hidden="true">${last ? "└── " : "├── "}</span><button class="fold" type="button" data-folder="${v.id}"
+          aria-expanded="${open}" aria-controls="kids-${v.id}" aria-label="${open ? "Collapse" : "Expand"} ${v.file}">${open ? "▾" : "▸"}</button><a href="#${v.id}" data-id="${v.id}"${v.id === current ? ' aria-current="page"' : ""}>${v.file}</a>
+      </div>
+      <div class="folder-kids" id="kids-${v.id}"${open ? "" : " hidden"}>${kids.map((k, j) =>
+        line((last ? "    " : "│   ") + (j === kids.length - 1 ? "└── " : "├── "), k, k.file.split("/")[1], current)).join("")}</div>`;
     });
-    dir.innerHTML = html;
+    dir.innerHTML = html.replace(/>\s+</g, "><");   // the tree is whitespace-sensitive
   }
+  let currentId = "readme";
+  dir.addEventListener("click", (e) => {
+    const btn = e.target.closest(".fold");
+    if (!btn) return;
+    const id = btn.dataset.folder;
+    openFolders.has(id) ? openFolders.delete(id) : openFolders.add(id);
+    buildDir(currentId);
+    dir.querySelector(`[data-folder="${id}"]`).focus();
+  });
 
   /* ---------- shared pieces ---------- */
   function linkRow() {
@@ -125,7 +146,8 @@
     return `<h1>projects</h1><p class="lede">${S.projectsIntro}</p>${projectList(S.projects)}`;
   }
 
-  function project(p) {
+  // write-up sections: { heading, paragraphs, bullets, images }
+  function sections(secs) {
     let n = 0;
     const figure = (im) => `<figure class="${im.wide ? "wide" : ""} ${im.fit === "contain" ? "contain" : ""}">
       <a href="${im.src}" target="_blank" rel="noopener" aria-label="Open full-size image"><img src="${im.src}" alt="${im.alt || im.caption || ""}" loading="lazy"></a>
@@ -133,8 +155,23 @@
     </figure>`;
     const figures = (ims) => !ims || !ims.length ? "" :
       ims.length === 1 ? figure(ims[0]) : `<div class="figs">${list(ims, figure)}</div>`;
-    const i = S.projects.indexOf(p);
-    const prev = S.projects[i - 1], next = S.projects[i + 1];
+    return list(secs, (s) => `
+        <h2>${s.heading}</h2>
+        ${list(s.paragraphs, (x) => `<p>${x}</p>`)}
+        ${s.bullets ? `<ul>${list(s.bullets, (b) => `<li>${b}</li>`)}</ul>` : ""}
+        ${figures(s.images)}`);
+  }
+  function pager(items, item, folder, label) {
+    const i = items.indexOf(item);
+    const prev = items[i - 1], next = items[i + 1];
+    return `<nav class="pager" aria-label="${label}">
+        <span>${prev ? `<a href="#${folder}/${prev.slug}">← ${prev.title}</a>` : ""}</span>
+        <span>${next ? `<a href="#${folder}/${next.slug}">${next.title} →</a>` : ""}</span>
+      </nav>`;
+  }
+
+  function project(p) {
+    const models = S.cad.filter((m) => m.project === p.slug);
     return `
       <p class="crumb"><a href="#projects">projects/</a></p>
       <h1>${p.title}</h1>
@@ -142,17 +179,11 @@
       ${p.tags && p.tags.length ? `<ul class="tags">${list(p.tags, (t) => `<li>${t}</li>`)}</ul>` : ""}
       ${p.cover ? `<figure><img src="${p.cover}" alt="${p.coverAlt || ""}"></figure>` : ""}
       <p class="lede">${p.summary}</p>
-      ${list(p.sections, (s) => `
-        <h2>${s.heading}</h2>
-        ${list(s.paragraphs, (x) => `<p>${x}</p>`)}
-        ${s.bullets ? `<ul>${list(s.bullets, (b) => `<li>${b}</li>`)}</ul>` : ""}
-        ${figures(s.images)}`)}
+      ${models.length ? `<ul class="links">${list(models, (m) => `<li><a class="btn" href="#cad/${m.slug}">View 3D model${models.length > 1 ? ": " + m.title : ""}</a></li>`)}</ul>` : ""}
+      ${sections(p.sections)}
       ${p.log && p.log.length ? `<h2>build log</h2><dl class="log">${list(p.log, (l) => `<dt>${l.date}</dt><dd>${l.text}</dd>`)}</dl>` : ""}
       ${p.links && p.links.length ? `<h2>links</h2><ul>${list(p.links, (l) => `<li>${ext(l.url, l.label)}</li>`)}</ul>` : ""}
-      <nav class="pager" aria-label="More projects">
-        <span>${prev ? `<a href="#projects/${prev.slug}">← ${prev.title}</a>` : ""}</span>
-        <span>${next ? `<a href="#projects/${next.slug}">${next.title} →</a>` : ""}</span>
-      </nav>`;
+      ${pager(S.projects, p, "projects", "More projects")}`;
   }
 
   function sponsorMail() {
@@ -200,27 +231,39 @@
     }
     return viewerLoad;
   }
-  function cadPage() {
+  function cadIndex() {
     return `<h1>cad</h1>
-      <p class="lede">${S.cadIntro || "Models I’ve designed. Drag to rotate, scroll or pinch to zoom."}</p>
-      ${list(S.cad, (m, i) => `
-        <section class="cad-item">
-          <h2>${m.title}</h2>
-          <p class="meta">${[m.date, m.software].filter(Boolean).join(" / ")}</p>
-          <div class="cad-stage" data-i="${i}">
-            ${m.poster ? `<img src="${m.poster}" alt="${m.posterAlt || "Render of " + m.title}" loading="lazy">` : ""}
-            ${m.model ? `<button class="btn btn-primary cad-load" type="button">View in 3D</button>` : ""}
-          </div>
-          ${m.description ? `<p>${m.description}</p>` : ""}
-          ${(m.downloads && m.downloads.length) || (m.links && m.links.length) || m.project ? `<ul class="links">
-            ${m.project && S.projects.some((p) => p.slug === m.project) ? `<li><a class="btn" href="#projects/${m.project}">Read the project write-up</a></li>` : ""}
-            ${list(m.downloads, (d) => `<li><a class="btn" href="${d.url}" download>Download ${d.label}</a></li>`)}
-            ${list(m.links, (l) => `<li>${ext(l.url, l.label).replace("<a ", '<a class="btn" ')}</li>`)}
-          </ul>` : ""}
-        </section>`)}`;
+      <p class="lede">${S.cadIntro || "Models I’ve designed. Open one to rotate it in 3D or download the file."}</p>
+      <ul class="cad-grid">${list(S.cad, (m) => `
+        <li><a href="#cad/${m.slug}">
+          <span class="cad-thumb">${m.poster ? `<img src="${m.poster}" alt="" loading="lazy">` : ""}</span>
+          <span class="proj-title">${m.title}</span>
+          <span class="meta">${[m.date, m.software].filter(Boolean).join(" / ")}</span>
+        </a></li>`)}</ul>`;
   }
-  function showModel(stage) {
-    const m = S.cad[+stage.dataset.i];
+  function cadPage(m) {
+    const proj = m.project && S.projects.find((p) => p.slug === m.project);
+    const hasButtons = (m.downloads && m.downloads.length) || (m.links && m.links.length) || proj;
+    return `
+      <p class="crumb"><a href="#cad">cad/</a></p>
+      <h1>${m.title}</h1>
+      <p class="meta">${[m.date, m.software].filter(Boolean).join(" / ")}</p>
+      ${m.tags && m.tags.length ? `<ul class="tags">${list(m.tags, (t) => `<li>${t}</li>`)}</ul>` : ""}
+      <div class="cad-stage">
+        ${m.poster ? `<img src="${m.poster}" alt="${m.posterAlt || "Render of " + m.title}">` : ""}
+        ${m.model ? `<button class="btn btn-primary cad-load" type="button">View in 3D</button>` : ""}
+      </div>
+      ${m.model ? `<p class="meta cad-hint">In 3D: drag to rotate, scroll or pinch to zoom, right-drag or two-finger drag to pan.</p>` : ""}
+      ${m.description ? `<p class="lede">${m.description}</p>` : ""}
+      ${hasButtons ? `<ul class="links">
+        ${list(m.downloads, (d) => `<li><a class="btn" href="${d.url}" download>Download ${d.label}</a></li>`)}
+        ${proj ? `<li><a class="btn" href="#projects/${proj.slug}">Read the project write-up</a></li>` : ""}
+        ${list(m.links, (l) => `<li>${ext(l.url, l.label).replace("<a ", '<a class="btn" ')}</li>`)}
+      </ul>` : ""}
+      ${sections(m.sections)}
+      ${pager(S.cad, m, "cad", "More CAD models")}`;
+  }
+  function showModel(stage, m) {
     const btn = stage.querySelector(".cad-load");
     if (btn) { btn.disabled = true; btn.textContent = "Loading 3D model…"; }
     loadViewer().then(() => {
@@ -245,15 +288,13 @@
       stage.insertAdjacentHTML("beforeend", `<p class="cad-error">The 3D viewer couldn’t load. Check your connection and try again.</p>`);
     });
   }
-  function setupCad() {
-    page.querySelectorAll(".cad-stage").forEach((stage) => {
-      const m = S.cad[+stage.dataset.i];
-      if (!m.model) return;
-      if (!m.poster) { showModel(stage); return; }   // no image: load the 3D model right away
-      stage.querySelector(".cad-load").addEventListener("click", () => {
-        stage.querySelectorAll(".cad-error").forEach((e) => e.remove());
-        showModel(stage);
-      });
+  function setupCad(m) {
+    const stage = page.querySelector(".cad-stage");
+    if (!stage || !m.model) return;
+    if (!m.poster) { showModel(stage, m); return; }   // no image: load the 3D model right away
+    stage.querySelector(".cad-load").addEventListener("click", () => {
+      stage.querySelectorAll(".cad-error").forEach((e) => e.remove());
+      showModel(stage, m);
     });
   }
 
@@ -285,8 +326,10 @@
     if (v.after) v.after();
     pathEl.textContent = "~/" + v.file;
     document.title = v.id === "readme" ? S.name : `${v.title} | ${S.name}`;
-    dir.querySelectorAll("a").forEach((a) =>
-      a.dataset.id === v.id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    currentId = v.id;
+    if (v.parent) openFolders.add(v.parent);
+    if (views.some((k) => k.parent === v.id)) openFolders.add(v.id);   // opening a folder's index expands it
+    buildDir(v.id);
     block.innerHTML = titleBlock(v, idx);
     closeDir();
     if (moveFocus) { window.scrollTo(0, 0); page.focus({ preventScroll: true }); }
@@ -323,7 +366,6 @@
 
   document.getElementById("skip").addEventListener("click", (e) => { e.preventDefault(); page.focus(); });
 
-  buildDir();
   route(false);
   window.addEventListener("hashchange", () => route(true));
 })();

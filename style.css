@@ -92,6 +92,14 @@ img { max-width: 100%; display: block; }
 .dir a:hover { color: var(--accent); }
 .dir a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .branch { color: var(--muted); opacity: 0.7; font-weight: 400; }
+.folder-row { display: flex; align-items: baseline; }
+.folder-row a { display: inline; }
+.fold {
+  font: inherit; line-height: inherit; color: var(--muted);
+  background: none; border: 0; padding: 0 0.35em 0 0; margin: 0; cursor: pointer;
+}
+.fold:hover { color: var(--accent); }
+.fold { display: inline-block; width: 1.4em; text-align: left; font-size: 1.05em; }
 
 /* ---------- page content ---------- */
 .page {
@@ -182,8 +190,6 @@ figure a:hover img { border-color: var(--accent); }
 .result-detail { display: block; }
 
 /* CAD viewer */
-.cad-item + .cad-item { margin-top: 3rem; }
-.cad-item h2 { margin-bottom: 0.2rem; }
 .cad-stage {
   position: relative; margin: 1rem 0;
   aspect-ratio: 4 / 3; border: 1px solid var(--rule); background: #fff;  /* renders have white backgrounds */
@@ -194,6 +200,16 @@ figure a:hover img { border-color: var(--accent); }
 .cad-stage img { padding: 1rem; }
 .cad-stage model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
 .cad-error { position: absolute; top: 1rem; left: 1rem; right: 1rem; margin: 0 !important; font: 400 0.8125rem/1.5 var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); padding: 0.5rem 0.75rem; }
+
+.cad-hint { margin-top: -0.4rem !important; }
+.cad-grid { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+.cad-grid li { margin: 0; }
+.cad-grid a { display: flex; flex-direction: column; gap: 0.2rem; color: var(--ink); text-decoration: none; }
+.cad-thumb { display: block; position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--rule); margin-bottom: 0.4rem; }
+.cad-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 0.75rem; }
+.cad-grid a:hover .cad-thumb { border-color: var(--accent); }
+.cad-grid a:hover .proj-title { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+@media (max-width: 520px) { .cad-grid { grid-template-columns: 1fr; } }
 
 /* publications */
 .pubs li { margin-bottom: 1rem; }
