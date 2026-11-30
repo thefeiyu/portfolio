@@ -166,6 +166,10 @@ figure { margin: 1.5rem 0; }
 figure img { width: 100%; border: 1px solid var(--rule); }
 figcaption { font: 400 0.8125rem/1.5 var(--mono); color: var(--muted); margin-top: 0.5rem; }
 
+/* a single tall photo shouldn't fill the whole screen */
+.page > figure img { width: auto; max-width: 100%; max-height: 34rem; margin: 0 auto; }
+.page > figure figcaption { text-align: center; }
+
 /* side-by-side figures */
 .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
 .figs figure { margin: 0; }

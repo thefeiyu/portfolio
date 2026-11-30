@@ -244,6 +244,27 @@ window.SITE = {
   */
   cad: [
     {
+      slug: "cable-strain-relief",
+      title: "Cable strain relief",
+      date: "2026",
+      software: "Onshape",
+      tags: ["3D printing", "80/20", "test bench"],
+      description: "A strain relief I designed and printed for the pressure transducer cables on our EV thermal test bench at Bosch. The transducer connections are delicate, so taking the load off them extends their life and cuts down on failures and damage during maintenance.",
+      model: "assets/cad/cable-strain-relief.glb",
+      poster: "assets/cad/cable-strain-relief.png",
+      posterAlt: "Render of a cable strain relief: a base with seven cable cradles, a clip-on cover, and two twist-lock fasteners",
+      project: "ev-test-bench",
+      downloads: [{ label: "STEP", url: "assets/cad/cable-strain-relief.step" }],
+      sections: [
+        {
+          heading: "in use",
+          images: [
+            { src: "assets/cad/cable-strain-relief-in-use.jpg", caption: "Mounted on the test bench’s 80/20 frame, holding seven transducer cables", alt: "Light grey 3D-printed strain relief clamping seven cables to an aluminum extrusion" },
+          ],
+        },
+      ],
+    },
+    {
       slug: "go-kart-chassis",
       title: "Go-kart chassis",
       date: "2021",
@@ -290,10 +311,28 @@ window.SITE = {
       slug: "gauge-housing",
       title: "Gauge housing",
       software: "Onshape",
+      tags: ["3D printing", "automotive"],
+      description: "A custom pod I designed for a friend’s race car to hold his wideband air/fuel gauge on the dash.",
       model: "assets/cad/gauge-housing.glb",
       poster: "assets/cad/gauge-housing.png",
-      posterAlt: "Render of a curved green housing with a round gauge opening",
+      posterAlt: "Render of a rounded gauge pod with a circular opening for the gauge",
       downloads: [{ label: "STEP", url: "assets/cad/gauge-housing.step" }],
+      sections: [
+        {
+          heading: "installed",
+          images: [
+            { src: "assets/cad/gauge-housing-installed.jpg", caption: "Installed in the car, with the wideband air/fuel gauge reading 14.6", alt: "Light grey gauge pod with a glowing blue air/fuel gauge, mounted on a car dash beside the steering wheel" },
+          ],
+        },
+        {
+          heading: "printed part",
+          images: [
+            { src: "assets/cad/gauge-housing-front.jpg", caption: "Front, with the gauge fitted", alt: "Printed gauge pod held in hand, with the gauge seated in the front opening" },
+            { src: "assets/cad/gauge-housing-top.jpg", caption: "Top", alt: "Top of the printed gauge pod, showing its curved shell" },
+            { src: "assets/cad/gauge-housing-back.jpg", caption: "Back", alt: "Back of the printed gauge pod with two round openings and a rectangular cutout", wide: true },
+          ],
+        },
+      ],
     },
   ],
 
