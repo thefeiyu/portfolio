@@ -234,8 +234,9 @@ window.SITE = {
       {
         group: "Karting",
         items: [
-          { year: "2025", title: "K1 Speed Jessup track record holder", detail: "New track layout" },
+          { year: "2025", title: "K1 Speed Jessup former track record holder", detail: "New track layout" },
           { year: "2024", title: "K1 Speed Teen National Championship qualifier", detail: "" },
+          { year: "2024", title: "K1 Speed Teen Regional Championship podium", detail: "3rd"},
           { year: "", title: "K1 Speed Teen League winner", detail: "1× win" },
           { year: "", title: "K1 Speed Teen League podiums", detail: "2× podiums" },
           { year: "", title: "K1 Speed Adult League podium", detail: "1× podium" },
