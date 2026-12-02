@@ -539,6 +539,21 @@ window.SITE = {
               { name: "TV1", src: "assets/onboards/barber-mercedes-amg-gt4/tv1.mp4" },
             ],
           },
+          {
+            slug: "sonoma-sports-car-alt-mercedes-amg-gt4",
+            sim: "iRacing",
+            car: "Mercedes-AMG GT4",
+            class: "GT4",
+            track: "Sonoma Raceway - Sports Car Course Alt",
+            time: "1:37.674",
+            date: "2026-04-07",
+            poster: "assets/onboards/sonoma-sports-car-alt-mercedes-amg-gt4/poster.jpg",
+            cams: [
+              { name: "Cockpit", src: "assets/onboards/sonoma-sports-car-alt-mercedes-amg-gt4/cockpit.mp4" },
+              { name: "Roll bar", src: "assets/onboards/sonoma-sports-car-alt-mercedes-amg-gt4/roll-bar.mp4" },
+              { name: "TV1", src: "assets/onboards/sonoma-sports-car-alt-mercedes-amg-gt4/tv1.mp4" },
+            ],
+          },
         ],
       },
       {
