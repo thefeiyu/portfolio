@@ -554,6 +554,21 @@ window.SITE = {
               { name: "TV1", src: "assets/onboards/sonoma-sports-car-alt-mercedes-amg-gt4/tv1.mp4" },
             ],
           },
+          {
+            slug: "adelaide-mercedes-amg-gt4",
+            sim: "iRacing",
+            car: "Mercedes-AMG GT4",
+            class: "GT4",
+            track: "Adelaide Street Circuit - Street Circuit",
+            time: "1:23.483",
+            date: "2026-03-22",
+            poster: "assets/onboards/adelaide-mercedes-amg-gt4/poster.jpg",
+            cams: [
+              { name: "Cockpit", src: "assets/onboards/adelaide-mercedes-amg-gt4/cockpit.mp4" },
+              { name: "Chase", src: "assets/onboards/adelaide-mercedes-amg-gt4/chase.mp4" },
+              { name: "TV1", src: "assets/onboards/adelaide-mercedes-amg-gt4/tv1.mp4" },
+            ],
+          },
         ],
       },
       {
