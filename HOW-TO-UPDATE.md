@@ -41,3 +41,11 @@ Note: GitHub's website only accepts files up to 25 MB. Onboard videos (~40 MB ea
 GitHub Desktop (or git), which allows up to 100 MB per file. GitHub Pages sites are
 limited to about 1 GB total, so move videos to external storage once you have many laps;
 then put the full URL in src.
+
+## PDF download
+
+The "↓ pdf" button (top bar, every page) and "Portfolio PDF" (home and contact pages) open a
+page picker. Visitors tick the pages they want, then the browser's print window opens: choose
+"Save as PDF". Every project, CAD model and new page shows up in the picker automatically.
+Onboard/video pages are left out. Your last selection is remembered in your browser, so you
+can set up your "application" selection once.

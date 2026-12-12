@@ -18,15 +18,16 @@
 
   /* ---------- the "files" on the site ---------- */
   const views = [
-    { id: "readme", file: "readme.md", title: S.name, render: readme },
+    // note = short description in the PDF page picker; printable: false keeps a page out of it
+    { id: "readme", file: "readme.md", title: S.name, render: readme, note: "about, featured projects" },
     { id: "resume", file: "resume.md", title: "Resume", render: resume },
-    { id: "projects", file: "projects/", title: "Projects", render: projectIndex },
+    { id: "projects", file: "projects/", title: "Projects", render: projectIndex, note: "list of all projects" },
     ...S.projects.map((p) => ({
       id: "projects/" + p.slug, file: "projects/" + p.slug + ".md",
       title: p.title, parent: "projects", render: () => project(p),
     })),
     ...(S.cad.length ? [
-      { id: "cad", file: "cad/", title: "CAD", render: cadIndex },
+      { id: "cad", file: "cad/", title: "CAD", render: cadIndex, note: "gallery of all models" },
       ...S.cad.map((m) => ({
         id: "cad/" + m.slug, file: "cad/" + m.slug + ".md",
         title: m.title, parent: "cad", render: () => cadPage(m), after: () => setupCad(m),
@@ -34,13 +35,14 @@
     ] : []),
     { id: "publications", file: "publications.md", title: "Publications", render: publications },
     ...(S.motorsports ? [
-      { id: "motorsports", file: "motorsports/", title: "Motorsports", render: motorsports },
+      { id: "motorsports", file: "motorsports/", title: "Motorsports", render: motorsports, note: "results, sponsorship" },
+      // onboard pages are video, so they stay out of the PDF
       ...(S.motorsports.onboards || []).filter((o) => !o.hidden).flatMap((o) => [
-        { id: "motorsports/" + o.slug, file: "motorsports/" + o.slug + ".md",
+        { id: "motorsports/" + o.slug, file: "motorsports/" + o.slug + ".md", printable: false,
           title: o.title, parent: "motorsports", render: () => onboards(o), after: () => setupOnboards(o) },
         // lap pages: reachable by link, not listed in the tree
         ...(o.laps || []).map((lap) => ({
-          id: `motorsports/${o.slug}/${lap.slug}`, file: `motorsports/${o.slug}/${lap.slug}.md`,
+          id: `motorsports/${o.slug}/${lap.slug}`, file: `motorsports/${o.slug}/${lap.slug}.md`, printable: false,
           title: `${lap.car}, ${lap.track}`, parent: "motorsports/" + o.slug,
           render: () => lapPage(o, lap), after: () => setupPlayer(lap),
         })),
@@ -89,6 +91,7 @@
     const L = S.links;
     return `<ul class="links">
       <li><a class="btn" href="#resume">Resume</a></li>
+      <li><button class="btn" type="button" data-pdf aria-haspopup="dialog">Portfolio PDF</button></li>
       <li><a class="btn" href="mailto:${S.email}">Email</a></li>
       ${L.github ? `<li>${ext(L.github, "GitHub").replace("<a ", '<a class="btn" ')}</li>` : ""}
       ${L.linkedin ? `<li>${ext(L.linkedin, "LinkedIn").replace("<a ", '<a class="btn" ')}</li>` : ""}
@@ -575,6 +578,116 @@
     const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     setTheme(t);
     try { localStorage.setItem("theme", t); } catch (e) {}
+  });
+
+  /* ---------- save pages as PDF ---------- */
+  // The "↓ pdf" button opens a page picker. The chosen pages are rendered one
+  // after another into #print-root, and once their images have loaded the
+  // browser's print window opens, where "Save as PDF" makes the file.
+  // Real text and working links, unlike a screenshot-style PDF.
+  const printRoot = document.getElementById("print-root");
+  const printable = views.filter((v) => v.printable !== false);
+  const SKIP_KEY = "pdfSkip";   // remembers pages you unticked (new pages start ticked)
+  let skip = new Set();
+  try { skip = new Set(JSON.parse(localStorage.getItem(SKIP_KEY) || "[]")); } catch (e) {}
+  const siteUrl = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, "") : "";
+  const bare = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+  const dlg = document.createElement("dialog");
+  dlg.className = "pdf-dialog";
+  dlg.setAttribute("aria-labelledby", "pdf-h");
+  document.body.appendChild(dlg);
+
+  function pdfItem(v, label, note) {
+    return `<li><label><input type="checkbox" name="page" value="${v.id}"${skip.has(v.id) ? "" : " checked"}>
+      <span class="pdf-label">${label}${note ? `<span class="meta">${note}</span>` : ""}</span></label></li>`;
+  }
+  function buildPdfDialog() {
+    const tree = printable.filter((v) => !v.parent).map((v) => {
+      const kids = printable.filter((k) => k.parent === v.id);
+      if (!kids.length) return pdfItem(v, v.file, v.note);
+      return `<li class="pdf-group"><label><input type="checkbox" data-group="${v.id}"><span class="pdf-label">${v.file}</span></label>
+        <ul>${pdfItem(v, "overview", v.note)}${list(kids, (k) => pdfItem(k, k.title))}</ul></li>`;
+    }).join("");
+    dlg.innerHTML = `<form method="dialog" class="pdf-form">
+      <div class="pdf-head"><h2 id="pdf-h">save as pdf</h2><button class="btn pdf-x" value="cancel" aria-label="Close">×</button></div>
+      <p class="pdf-hint">Choose the pages to include. Your browser’s print window opens next: set the destination to <strong>Save as PDF</strong>. Turning off “Headers and footers” gives a cleaner file.</p>
+      <div class="pdf-bulk"><button type="button" class="pdf-link" data-all="1">select all</button><button type="button" class="pdf-link" data-all="0">clear</button></div>
+      <ul class="pdf-tree">${tree}</ul>
+      <div class="pdf-foot"><span class="meta pdf-count" aria-live="polite"></span>
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn btn-primary pdf-go" value="save">Save PDF</button></div>
+    </form>`;
+  }
+  const pageBoxes = (root) => [...(root || dlg).querySelectorAll('input[name="page"]')];
+  function syncPdf() {
+    dlg.querySelectorAll("[data-group]").forEach((g) => {
+      const kids = pageBoxes(g.closest("li")), n = kids.filter((k) => k.checked).length;
+      g.checked = n === kids.length;
+      g.indeterminate = n > 0 && n < kids.length;
+    });
+    const n = pageBoxes().filter((b) => b.checked).length;
+    dlg.querySelector(".pdf-count").textContent = `${n} page${n === 1 ? "" : "s"} selected`;
+    dlg.querySelector(".pdf-go").disabled = !n;
+  }
+  dlg.addEventListener("change", (e) => {
+    if (e.target.dataset.group) pageBoxes(e.target.closest("li")).forEach((k) => { k.checked = e.target.checked; });
+    syncPdf();
+  });
+  dlg.addEventListener("click", (e) => {
+    const all = e.target.closest("[data-all]");
+    if (all) { pageBoxes().forEach((k) => { k.checked = all.dataset.all === "1"; }); syncPdf(); }
+    if (e.target === dlg) dlg.close();   // click on the dimmed backdrop
+  });
+  dlg.addEventListener("submit", (e) => {
+    if (e.submitter && e.submitter.value === "cancel") return;   // Cancel and × just close
+    e.preventDefault();
+    const boxes = pageBoxes();
+    skip = new Set(boxes.filter((k) => !k.checked).map((k) => k.value));
+    try { localStorage.setItem(SKIP_KEY, JSON.stringify([...skip])); } catch (err) {}
+    const ids = boxes.filter((k) => k.checked).map((k) => k.value);
+    if (ids.length) makePdf(printable.filter((v) => ids.includes(v.id)));
+  });
+
+  function letterhead() {
+    const L = S.links;
+    const bits = [
+      `<a href="mailto:${S.email}">${S.email}</a>`, S.location,
+      L.github && ext(L.github, bare(L.github)), L.linkedin && ext(L.linkedin, bare(L.linkedin)),
+      siteUrl && ext(siteUrl, bare(siteUrl)),
+    ].filter(Boolean);
+    return `<header class="print-head"><strong>${S.name}</strong><span class="meta">${bits.join(" / ")}</span></header>`;
+  }
+  let titleBeforePrint = "";
+  function makePdf(pages) {
+    const go = dlg.querySelector(".pdf-go");
+    printRoot.innerHTML = (letterhead() + list(pages, (v) => `<article class="page print-page">${v.render()}
+      ${siteUrl ? `<p class="meta print-url">Online: ${ext(siteUrl + "#" + v.id, bare(siteUrl) + "/#" + v.id)}</p>` : ""}</article>`))
+      .replace(/ loading="lazy"/g, "");   // every image must be loaded before printing
+    go.disabled = true; go.textContent = "Preparing…";
+    const imgs = [...printRoot.querySelectorAll("img")];
+    const loaded = Promise.all(imgs.map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
+    const timeout = new Promise((r) => setTimeout(r, 12000));   // don't wait forever on a slow image
+    Promise.race([loaded, timeout]).then(() => {
+      go.textContent = "Save PDF";
+      dlg.close();
+      titleBeforePrint = document.title;
+      // most browsers use the page title as the PDF's file name
+      const one = pages.length === 1 && pages[0].id !== "readme";
+      document.title = `${S.name} - ${one ? pages[0].title : "Portfolio"}`;
+      document.body.classList.add("printing");
+      setTimeout(() => window.print(), 60);
+    });
+  }
+  window.addEventListener("afterprint", () => {
+    if (!document.body.classList.contains("printing")) return;
+    document.body.classList.remove("printing");
+    document.title = titleBeforePrint;
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-pdf]")) return;
+    buildPdfDialog(); syncPdf();
+    if (dlg.showModal) dlg.showModal(); else makePdf(printable);   // very old browsers: everything
   });
 
   document.getElementById("skip").addEventListener("click", (e) => { e.preventDefault(); page.focus(); });

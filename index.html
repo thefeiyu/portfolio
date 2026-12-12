@@ -17,12 +17,15 @@
     <header class="bar">
       <button id="dirToggle" class="btn dir-toggle" aria-expanded="false" aria-controls="dir">show directory</button>
       <span id="path" class="path">~/readme.md</span>
+      <button id="pdfBtn" class="btn" type="button" data-pdf aria-haspopup="dialog" title="Save pages as a PDF">↓ pdf</button>
       <button id="themeToggle" class="btn">dark</button>
     </header>
     <nav id="dir" class="dir" aria-label="Site directory"></nav>
     <main id="page" class="page" tabindex="-1"></main>
     <footer id="titleblock" class="titleblock" aria-label="Page info"></footer>
   </div>
+  <!-- filled only while saving a PDF; see "save pages as PDF" in app.js -->
+  <div id="print-root" class="print-root"></div>
   <!-- All of your text lives in content.js. You should rarely need to touch the other files. -->
   <script src="content.js"></script>
   <script src="app.js"></script>

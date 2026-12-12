@@ -337,10 +337,64 @@ figure a:hover img { border-color: var(--accent); }
   .path::after { animation: none; }
 }
 
+/* ---------- save-as-PDF page picker ---------- */
+.btn:disabled { opacity: 0.45; cursor: default; }
+.pdf-dialog {
+  width: min(31rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem);
+  padding: 0; border: 1.5px solid var(--ink); border-radius: 2px;
+  background: var(--bg); color: var(--ink);
+}
+.pdf-dialog[open] { display: flex; flex-direction: column; }
+.pdf-dialog::backdrop { background: rgba(15, 21, 28, 0.5); }
+.pdf-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.pdf-head { display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.25rem; border-bottom: 1px solid var(--rule); }
+.pdf-head h2 { margin: 0; font: 600 1rem/1.4 var(--mono); color: var(--accent); }
+.pdf-head h2::before { content: "## "; color: var(--muted); font-weight: 400; }
+.pdf-x { padding: 0.15rem 0.55rem; font-size: 1rem; }
+.pdf-hint { margin: 0; padding: 0.9rem 1.25rem 0; font-size: 0.9063rem; line-height: 1.5; color: var(--muted); }
+.pdf-hint strong { color: var(--ink); font-weight: 500; }
+.pdf-bulk { display: flex; gap: 1.25rem; padding: 0.8rem 1.25rem 0.3rem; }
+.pdf-link { font: 400 0.8125rem/1.3 var(--mono); color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.pdf-tree { list-style: none; margin: 0; padding: 0.2rem 1.25rem 1rem; overflow-y: auto; flex: 1; min-height: 0; font: 400 0.875rem/1.4 var(--mono); }
+.pdf-tree ul { list-style: none; margin: 0 0 0.2rem 0.45rem; padding-left: 1.15rem; border-left: 1px solid var(--rule); }
+.pdf-tree label { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.3rem 0; cursor: pointer; }
+.pdf-tree label:hover .pdf-label { color: var(--accent); }
+.pdf-tree input { accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0.1rem 0 0; flex: none; cursor: pointer; }
+.pdf-label { display: flex; flex-direction: column; }
+.pdf-label .meta { font-size: 0.75rem; }
+.pdf-foot { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--rule); }
+.pdf-count { margin-right: auto; }
+.print-root { display: none; }
+
 /* printing the resume page gives a clean sheet */
 @media print {
+  :root, :root[data-theme] {
+    --bg: #FFFFFF; --ink: #18212B; --muted: #5B6773; --rule: #C6D0D8;
+    --grid: transparent; --accent: #2457A6; --accent-ink: #FFFFFF; color-scheme: light;
+  }
+  html { font-size: 13px; }
   .bar, .dir, .titleblock, .pager, .resume-head .btn { display: none !important; }
   body { background: #fff; color: #000; }
   .shell { display: block; }
   .page { max-width: none; padding: 0; }
+  .page h2 { margin-top: 1.9rem; break-after: avoid; }
+  .page h3 { break-after: avoid; }
+  figure, .entry, .proj-list li, .pubs li, .sponsor, .skills, .log dd { break-inside: avoid; }
+  .page > figure img { max-height: 11cm; }
+
+  /* "Save as PDF": only the chosen pages, one after another */
+  @page { margin: 15mm 16mm 16mm; }
+  body.printing .shell, body.printing dialog { display: none !important; }
+  body.printing .print-root { display: block; }
+  .print-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 1.5rem; padding-bottom: 0.5rem; margin-bottom: 1.75rem; border-bottom: 1.5px solid var(--ink); font-family: var(--mono); }
+  .print-head .meta a { color: inherit; text-decoration: none; }
+  .print-page + .print-page { break-before: page; }
+  .print-page h1 { font-size: 1.85rem; }
+  .print-page .links, .print-page .crumb, .print-page h2:has(+ .links),
+  .cad-load, .cad-hint, .player-hint { display: none !important; }
+  .print-page .cad-stage { aspect-ratio: auto; height: 8.5cm; }
+  .print-page .cad-stage img { padding: 0; }
+  .print-page .proj-row { padding: 0.7rem 0; }
+  .print-url { break-before: avoid; margin-top: 1.75rem !important; padding-top: 0.5rem; border-top: 1px solid var(--rule); }
+  .print-url a { color: inherit; }
 }
